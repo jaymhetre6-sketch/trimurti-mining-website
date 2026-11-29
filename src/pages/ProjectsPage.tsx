@@ -140,9 +140,9 @@ export const ProjectsPage: React.FC = () => {
 
                   <div className="p-8 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
-                      <h3 className="text-xl sm:text-2xl font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors">
+                      <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors">
                         {project.title}
-                      </h3>
+                      </h2>
                       <p className="text-xs sm:text-sm text-[#7A838E] leading-relaxed line-clamp-3">
                         {project.description}
                       </p>

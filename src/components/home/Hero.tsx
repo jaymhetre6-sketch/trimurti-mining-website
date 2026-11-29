@@ -70,7 +70,7 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.35 }}
             className="text-base sm:text-lg md:text-xl text-[#B9C0C9] max-w-2xl font-light leading-relaxed pt-2"
           >
-            Mining, earthwork and infrastructure solutions built around dependable execution, heavy plant capacity and ground-level accountability.
+            Trimurti Mining and Infrastructure is a mining contractor in Maharashtra delivering dependable mining services, infrastructure development, bulk earthwork, and heavy civil execution.
           </motion.p>
 
           {/* Call-to-Action Buttons */}

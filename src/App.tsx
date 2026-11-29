@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, Link } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
+import { SeoHead } from './components/seo/SeoHead';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -39,6 +40,7 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <SeoHead />
       <Routes>
         {/* Public Website Routes */}
         <Route
@@ -118,7 +120,7 @@ export const App: React.FC = () => {
               <div className="pt-40 pb-24 text-center">
                 <h1 className="text-4xl font-black text-[#FF6B18]">404</h1>
                 <p className="text-sm text-[#7A838E] mt-2 mb-6">The requested page does not exist.</p>
-                <a href="/" className="btn-primary text-xs">Return Home</a>
+                <Link to="/" className="btn-primary text-xs">Return Home</Link>
               </div>
             </PublicLayout>
           }

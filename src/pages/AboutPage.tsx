@@ -225,7 +225,7 @@ export const AboutPage: React.FC = () => {
           <div className="space-y-6 pt-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#FF6B18]">
               <Award className="w-4 h-4" />
-              <span>Core Values</span>
+              <h3>Core Values</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {profile.coreValues.map((val, idx) => (
@@ -290,7 +290,8 @@ export const AboutPage: React.FC = () => {
             <div className="relative group overflow-hidden border border-white/10">
               <img
                 src="https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1600&q=85"
-                alt="Mining highwall excavation"
+                alt="Open-cast surface mining highwall excavation by Trimurti Mining and Infrastructure"
+                loading="lazy"
                 className="w-full h-[450px] object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-transparent to-transparent opacity-70" />

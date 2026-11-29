@@ -106,9 +106,9 @@ export const GalleryPage: React.FC = () => {
 
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors">
+                    <h2 className="text-sm font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors">
                       {item.title}
-                    </h3>
+                    </h2>
                     {item.caption && (
                       <p className="text-[11px] text-[#7A838E] line-clamp-1 mt-0.5">
                         {item.caption}

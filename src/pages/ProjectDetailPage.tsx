@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchProjectBySlug } from '../lib/supabase';
 import { Project, ProjectPhoto, ProjectPhotoCategory } from '../types';
+import { SeoHead } from '../components/seo/SeoHead';
 import { MediaRenderer } from '../components/ui/MediaRenderer';
 import {
   detectMediaKind,
@@ -177,6 +178,18 @@ export const ProjectDetailPage: React.FC = () => {
 
   return (
     <div className="pt-32 pb-24 bg-[#111318] text-[#F5F5F2] min-h-screen">
+      <SeoHead
+        override={{
+          title: `${project.title} | Trimurti Mining and Infrastructure`,
+          description:
+            project.summary ||
+            `${project.title} — ${project.category} execution by Trimurti Mining and Infrastructure Private Limited.`,
+          path: `/projects/${project.slug}`,
+          ogType: 'article',
+          image: project.cover_url,
+          imageAlt: `${project.title} — Trimurti Mining and Infrastructure`,
+        }}
+      />
       <div className="max-w-7xl mx-auto px-6 md:px-10">
         {/* Back Link */}
         <div className="pb-8">
@@ -222,9 +235,9 @@ export const ProjectDetailPage: React.FC = () => {
 
           {/* Key Facts Box */}
           <div className="lg:col-span-4 p-6 bg-[#171A20] border border-white/10 space-y-4 w-full">
-            <h3 className="text-xs uppercase font-bold tracking-widest text-[#FF6B18]">
+            <h2 className="text-xs uppercase font-bold tracking-widest text-[#FF6B18]">
               Assignment Specifications
-            </h3>
+            </h2>
 
             {project.location && (
               <div className="flex items-start gap-3 text-xs">
@@ -338,7 +351,7 @@ export const ProjectDetailPage: React.FC = () => {
                 >
                   <MediaRenderer
                     src={photo.url}
-                    alt=""
+                    alt={photo.caption || `${project.title} - ${photo.category} view ${i + 1}`}
                     mediaType={photo.mediaType}
                     mode="thumbnail"
                     className="w-full h-full object-cover"
@@ -734,7 +747,7 @@ export const ProjectDetailPage: React.FC = () => {
                   >
                     <MediaRenderer
                       src={p.url}
-                      alt=""
+                      alt={p.caption || `${project.title} preview thumbnail ${idx + 1}`}
                       mediaType={p.mediaType}
                       mode="thumbnail"
                       className="w-full h-full object-cover"

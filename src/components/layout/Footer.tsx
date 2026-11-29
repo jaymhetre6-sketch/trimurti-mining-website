@@ -131,7 +131,7 @@ export const Footer: React.FC = () => {
                 <div>
                   <span className="block text-[10px] uppercase tracking-wider text-[#7A838E] font-medium">Operating Corridors</span>
                   <span className="text-[#F5F5F2] font-medium">
-                    Central & Western Mining & Infrastructure Zones, India
+                    Maharashtra &amp; Central-Western Mining &amp; Infrastructure Zones, India
                   </span>
                 </div>
               </div>

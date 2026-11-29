@@ -33,7 +33,7 @@ export const ContactPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 bg-[#171A20] border border-white/10 space-y-2">
             <Clock className="w-5 h-5 text-[#FF6B18]" />
-            <h3 className="text-sm font-bold text-[#F5F5F2]">Operating Hours</h3>
+            <h2 className="text-sm font-bold text-[#F5F5F2]">Operating Hours</h2>
             <p className="text-xs text-[#7A838E] leading-relaxed">
               Administrative: Mon – Sat: 08:30 – 19:00 IST <br />
               Field Operations & Haulage: 24 Hours / 7 Days continuous dispatch.
@@ -42,7 +42,7 @@ export const ContactPage: React.FC = () => {
 
           <div className="p-6 bg-[#171A20] border border-white/10 space-y-2">
             <ShieldCheck className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-sm font-bold text-[#F5F5F2]">Tender & RFP Response</h3>
+            <h2 className="text-sm font-bold text-[#F5F5F2]">Tender & RFP Response</h2>
             <p className="text-xs text-[#7A838E] leading-relaxed">
               Target response time for commercial inquiries and tender scope documents is within 24 to 48 business hours.
             </p>
@@ -50,7 +50,7 @@ export const ContactPage: React.FC = () => {
 
           <div className="p-6 bg-[#171A20] border border-white/10 space-y-2">
             <MessageSquare className="w-5 h-5 text-[#FF6B18]" />
-            <h3 className="text-sm font-bold text-[#F5F5F2]">Instant WhatsApp Channel</h3>
+            <h2 className="text-sm font-bold text-[#F5F5F2]">Instant WhatsApp Channel</h2>
             <p className="text-xs text-[#7A838E] leading-relaxed">
               For urgent mobilization needs or machinery availability queries, connect directly to our operations line via WhatsApp: +91 70285 32906.
             </p>

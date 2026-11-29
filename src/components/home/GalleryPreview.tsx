@@ -72,9 +72,9 @@ export const GalleryPreview: React.FC = () => {
 
               <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
                 <div>
-                  <h4 className="text-sm font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors leading-tight">
+                  <h3 className="text-sm font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors leading-tight">
                     {item.title}
-                  </h4>
+                  </h3>
                   {item.caption && (
                     <p className="text-[11px] text-[#7A838E] line-clamp-1 mt-0.5">
                       {item.caption}
