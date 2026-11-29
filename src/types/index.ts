@@ -8,6 +8,7 @@ export type ProjectPhotoCategory =
 export interface ProjectPhoto {
   id: string;
   url: string;
+  mediaType?: 'image' | 'video';
   caption?: string;
   description?: string;
   category: ProjectPhotoCategory;
@@ -53,6 +54,7 @@ export interface GalleryItem {
   title: string;
   category: string;
   image_url: string;
+  media_type?: 'image' | 'video';
   caption?: string;
   is_featured?: boolean;
   order_num?: number;

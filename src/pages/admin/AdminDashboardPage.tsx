@@ -23,7 +23,14 @@ import {
 } from '../../lib/supabase';
 import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog } from '../../types';
 import { BrandLogo } from '../../components/ui/BrandLogo';
+import { MediaRenderer } from '../../components/ui/MediaRenderer';
 import { ProjectPhotosManager } from '../../components/admin/ProjectPhotosManager';
+import {
+  isVideoFile,
+  isVideoMedia,
+  getProjectMediaCounts,
+  formatMediaCountLabel,
+} from '../../lib/mediaUtils';
 import {
   Briefcase,
   Image,
@@ -217,7 +224,11 @@ export const AdminDashboardPage: React.FC = () => {
       } else if (target === 'projectMedia' && editingProject) {
         setEditingProject({ ...editingProject, media: [...(editingProject.media || []), url] });
       } else if (target === 'gallery' && editingGallery) {
-        setEditingGallery({ ...editingGallery, image_url: url });
+        setEditingGallery({
+          ...editingGallery,
+          image_url: url,
+          media_type: isVideoFile(file) ? 'video' : 'image',
+        });
       } else if (target === 'news' && editingNews) {
         setEditingNews({ ...editingNews, cover_url: url });
       }
@@ -633,17 +644,25 @@ export const AdminDashboardPage: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Dedicated Project Photographs Section */}
+                    {/* Dedicated Project Photos & Videos Section */}
                     <div className="p-4 bg-[#111318] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div>
                         <p className="text-xs font-bold text-[#F5F5F2] uppercase tracking-wider flex items-center gap-2">
-                          <span>Project Photographs</span>
+                          <span>Project Photos &amp; Videos</span>
                           <span className="px-2 py-0.5 bg-[#FF6B18]/20 text-[#FF6B18] text-[10px] font-mono">
-                            {editingProject.photos?.length || 0} Photos
+                            {(() => {
+                              const counts = getProjectMediaCounts({
+                                photos: editingProject.photos,
+                                media: editingProject.media,
+                              });
+                              return editingProject.photos
+                                ? formatMediaCountLabel(counts.photoCount, counts.videoCount)
+                                : '0 Photos';
+                            })()}
                           </span>
                         </p>
                         <p className="text-[11px] text-[#7A838E] mt-0.5">
-                          Multi-select unlimited photos across Before Work, Site Inspection, Work in Progress, Treatment Process, and After Work.
+                          Multi-select unlimited photos and site videos across Before Work, Site Inspection, Work in Progress, Treatment Process, and After Work.
                         </p>
                       </div>
 
@@ -657,11 +676,11 @@ export const AdminDashboardPage: React.FC = () => {
                           className="btn-secondary text-xs py-2 px-3.5 inline-flex items-center gap-1.5 whitespace-nowrap"
                         >
                           <Image className="w-3.5 h-3.5 text-[#FF6B18]" />
-                          <span>Manage Project Photos</span>
+                          <span>Manage Photos &amp; Videos</span>
                         </button>
                       ) : (
                         <span className="text-[11px] text-[#7A838E] italic">
-                          Save project profile first to upload multiple photos
+                          Save project profile first to upload multiple photos or videos
                         </span>
                       )}
                     </div>
@@ -722,7 +741,7 @@ export const AdminDashboardPage: React.FC = () => {
                         <th className="p-4">Project Title</th>
                         <th className="p-4">Category</th>
                         <th className="p-4">Location</th>
-                        <th className="p-4">Photos</th>
+                        <th className="p-4">Media</th>
                         <th className="p-4">Status</th>
                         <th className="p-4 text-right">Actions</th>
                       </tr>
@@ -751,11 +770,18 @@ export const AdminDashboardPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setManagingPhotosProject(project)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-white/[0.04] border border-white/10 hover:border-[#FF6B18] text-[#F5F5F2] hover:text-[#FF6B18] transition-colors"
-                              title="Upload or manage project photographs"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-white/[0.04] border border-white/10 hover:border-[#FF6B18] text-[#F5F5F2] hover:text-[#FF6B18] transition-colors whitespace-nowrap"
+                              title="Upload or manage project photos and videos"
                             >
                               <Image className="w-3.5 h-3.5 text-[#FF6B18]" />
-                              <span>{project.photos?.length || 0} Photos</span>
+                              <span>
+                                {(() => {
+                                  const counts = getProjectMediaCounts(project);
+                                  return project.photos
+                                    ? formatMediaCountLabel(counts.photoCount, counts.videoCount)
+                                    : '0 Photos';
+                                })()}
+                              </span>
                             </button>
                           </td>
                           <td className="p-4">
@@ -869,14 +895,22 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Image File / URL *</label>
+                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">
+                        Photo / Video File or URL (JPG, PNG, MP4, YouTube, Vimeo) *
+                      </label>
                       <div className="flex gap-3">
                         <input
                           type="text"
                           required
                           value={editingGallery.image_url || ''}
-                          onChange={(e) => setEditingGallery({ ...editingGallery, image_url: e.target.value })}
-                          placeholder="Paste image URL or upload"
+                          onChange={(e) =>
+                            setEditingGallery({
+                              ...editingGallery,
+                              image_url: e.target.value,
+                              media_type: isVideoMedia(e.target.value) ? 'video' : 'image',
+                            })
+                          }
+                          placeholder="Paste image/video URL (MP4, YouTube, Vimeo) or upload"
                           className="flex-1 bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
                         />
                         <label className="cursor-pointer btn-secondary text-xs py-2 px-3 whitespace-nowrap">
@@ -884,7 +918,7 @@ export const AdminDashboardPage: React.FC = () => {
                           <span>Upload</span>
                           <input
                             type="file"
-                            accept="image/*"
+                            accept="image/*,video/*,.mp4,.webm,.mov,.m4v"
                             className="hidden"
                             onChange={(e) => {
                               if (e.target.files?.[0]) handleFileUpload(e.target.files[0], 'gallery');
@@ -893,7 +927,15 @@ export const AdminDashboardPage: React.FC = () => {
                         </label>
                       </div>
                       {editingGallery.image_url && (
-                        <img src={editingGallery.image_url} alt="" className="w-32 h-20 object-cover border border-white/10" />
+                        <div className="w-40 h-24 border border-white/10 overflow-hidden bg-black">
+                          <MediaRenderer
+                            src={editingGallery.image_url}
+                            alt={editingGallery.title || ''}
+                            mediaType={editingGallery.media_type}
+                            mode="thumbnail"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
                       )}
                     </div>
 
@@ -919,10 +961,23 @@ export const AdminDashboardPage: React.FC = () => {
                   {gallery.map((item) => (
                     <div key={item.id} className="bg-[#171A20] border border-white/10 overflow-hidden flex flex-col justify-between">
                       <div className="relative h-48">
-                        <img src={item.image_url} alt="" className="w-full h-full object-cover" />
-                        <span className="absolute top-2 left-2 text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 bg-[#111318]/90 text-[#FF6B18]">
-                          {item.category}
-                        </span>
+                        <MediaRenderer
+                          src={item.image_url}
+                          alt={item.title}
+                          mediaType={item.media_type}
+                          mode="thumbnail"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-2 left-2 flex items-center gap-1">
+                          <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 bg-[#111318]/90 text-[#FF6B18]">
+                            {item.category}
+                          </span>
+                          {isVideoMedia(item.image_url, item.media_type) && (
+                            <span className="text-[9px] uppercase font-black tracking-wider px-1.5 py-0.5 bg-[#FF6B18] text-[#111318]">
+                              VIDEO
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="p-4 flex items-center justify-between">
                         <div>

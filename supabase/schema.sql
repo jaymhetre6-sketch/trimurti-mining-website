@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS public.gallery (
   title TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Mining Operations',
   image_url TEXT NOT NULL,
+  media_type TEXT DEFAULT 'image',
   caption TEXT,
   is_featured BOOLEAN DEFAULT false,
   order_num INTEGER DEFAULT 0,
@@ -331,4 +332,5 @@ VALUES
 -- Run this statement if your projects table was created before multi-photo support:
 -- ==============================================================================
 ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS photos JSONB DEFAULT '[]';
+ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS media_type TEXT DEFAULT 'image';
 

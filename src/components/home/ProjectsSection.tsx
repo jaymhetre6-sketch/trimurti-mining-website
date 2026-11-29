@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { fetchProjects } from '../../lib/supabase';
 import { Project } from '../../types';
+import { getProjectMediaCounts, formatMediaCountLabel } from '../../lib/mediaUtils';
 import { ArrowUpRight, MapPin, Tag, Image as ImageIcon } from 'lucide-react';
 
 export const ProjectsSection: React.FC = () => {
@@ -146,7 +147,12 @@ export const ProjectsSection: React.FC = () => {
                         className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#111318] border border-white/10 text-[10px] font-mono text-[#FF6B18] hover:border-[#FF6B18] transition-colors"
                       >
                         <ImageIcon className="w-3 h-3" />
-                        <span>{project.photos?.length || (project.media?.length ? project.media.length + 1 : 1)} Photos</span>
+                        <span>
+                          {(() => {
+                            const { photoCount, videoCount } = getProjectMediaCounts(project);
+                            return formatMediaCountLabel(photoCount, videoCount);
+                          })()}
+                        </span>
                       </Link>
                     </div>
 

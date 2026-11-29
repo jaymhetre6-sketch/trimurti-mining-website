@@ -7,8 +7,11 @@ import {
   replaceProjectPhoto,
   reorderProjectPhotos,
   uploadSingleProjectPhoto,
+  createProjectVideoItem,
   uploadMediaFile,
 } from '../../lib/supabase';
+import { isImageFile, isVideoFile, isVideoMedia, detectMediaKind } from '../../lib/mediaUtils';
+import { MediaRenderer } from '../ui/MediaRenderer';
 import {
   Upload,
   X,
@@ -19,6 +22,8 @@ import {
   MoveDown,
   RefreshCw,
   Image as ImageIcon,
+  Film,
+  Link2,
   Tag,
   Maximize2,
   ChevronLeft,
@@ -72,16 +77,24 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
   const [draggedPhotoId, setDraggedPhotoId] = useState<string | null>(null);
   const [dragOverPhotoId, setDragOverPhotoId] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [showVideoUrlForm, setShowVideoUrlForm] = useState(false);
+  const [videoUrlInput, setVideoUrlInput] = useState('');
+  const [videoCaptionInput, setVideoCaptionInput] = useState('');
+  const [videoDescInput, setVideoDescInput] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
 
   const photos = project.photos || [];
+  const videoCount = photos.filter((p) => isVideoMedia(p.url, p.mediaType)).length;
+  const imageCount = photos.length - videoCount;
 
-  // Filtered photos
+  // Filtered media items
   const filteredPhotos = photos
     .filter((p) => {
-      const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
+      const matchCat =
+        selectedCategory === 'All' ||
+        (selectedCategory === 'Videos' ? isVideoMedia(p.url, p.mediaType) : p.category === selectedCategory);
       const matchSearch =
         !searchQuery ||
         (p.caption && p.caption.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -93,17 +106,19 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
   // Category count helper
   const getCategoryCount = (cat: string) => {
     if (cat === 'All') return photos.length;
+    if (cat === 'Videos') return videoCount;
     return photos.filter((p) => p.category === cat).length;
   };
 
-  // --- MULTI-PHOTO UPLOAD HANDLER ---
+  // --- MULTI-MEDIA UPLOAD HANDLER (Photos & Videos) ---
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
-    const fileList = Array.from(files).filter(
-      (f) => f.type.startsWith('image/') || f.type.startsWith('video/')
-    );
-    if (fileList.length === 0) return;
+    const fileList = Array.from(files).filter((f) => isImageFile(f) || isVideoFile(f));
+    if (fileList.length === 0) {
+      setUploadError('Please select valid image (JPG, PNG, WEBP) or video (MP4, WEBM, MOV) files.');
+      return;
+    }
 
     setIsUploading(true);
     setUploadError(null);
@@ -173,10 +188,36 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
     }
 
     setIsUploading(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
     // Clear completed queue after 3 seconds
     setTimeout(() => {
       setUploadQueue((prev) => prev.filter((item) => item.status === 'error'));
     }, 3000);
+  };
+
+  const handleAddVideoLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const url = videoUrlInput.trim();
+    if (!url) return;
+    setUploadError(null);
+    try {
+      const videoItem = createProjectVideoItem(
+        url,
+        targetUploadCategory,
+        videoCaptionInput,
+        videoDescInput
+      );
+      const updated = await addProjectPhotos(project.id, [videoItem]);
+      if (updated) {
+        onProjectUpdated(updated);
+      }
+      setVideoUrlInput('');
+      setVideoCaptionInput('');
+      setVideoDescInput('');
+      setShowVideoUrlForm(false);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Failed to add video URL.');
+    }
   };
 
   // --- DRAG AND DROP UPLOAD HANDLERS ---
@@ -242,12 +283,17 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
 
     try {
       const url = await uploadMediaFile(file, true);
-      const updated = await replaceProjectPhoto(project.id, replacingPhotoId, url);
+      const updated = await replaceProjectPhoto(
+        project.id,
+        replacingPhotoId,
+        url,
+        isVideoFile(file) ? 'video' : 'image'
+      );
       if (updated) {
         onProjectUpdated(updated);
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Photo replacement failed.');
+      alert(err instanceof Error ? err.message : 'Media replacement failed.');
     } finally {
       setReplacingPhotoId(null);
       if (replaceInputRef.current) replaceInputRef.current.value = '';
@@ -347,10 +393,10 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B18]">
-                  Project Photographs Manager
+                  Project Photos &amp; Videos Manager
                 </span>
                 <span className="px-2 py-0.5 bg-white/[0.06] text-[10px] text-[#B9C0C9] font-mono">
-                  {photos.length} total photos
+                  {imageCount} photos{videoCount > 0 ? ` · ${videoCount} videos` : ''}
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-bold text-[#F5F5F2] truncate max-w-lg">
@@ -373,14 +419,14 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
           ref={fileInputRef}
           type="file"
           multiple
-          accept="image/*,video/*"
+          accept="image/*,video/*,.mp4,.webm,.mov,.m4v"
           className="hidden"
           onChange={(e) => handleFilesSelected(e.target.files)}
         />
         <input
           ref={replaceInputRef}
           type="file"
-          accept="image/*,video/*"
+          accept="image/*,video/*,.mp4,.webm,.mov,.m4v"
           className="hidden"
           onChange={handleFileReplacement}
         />
@@ -404,10 +450,10 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
 
             <div className="space-y-1 max-w-md">
               <h3 className="text-sm font-bold text-[#F5F5F2]">
-                Drag and drop multiple project photographs here
+                Drag and drop project photographs &amp; videos here
               </h3>
               <p className="text-xs text-[#7A838E]">
-                Select 10, 50, 100 or more photos at once. Photos are automatically optimized for fast loading and permanently stored.
+                Select 10, 50, 100 or more photos and site videos (MP4, WEBM, MOV) at once. Images optimize automatically; or add YouTube/Vimeo/MP4 links.
               </p>
             </div>
 
@@ -434,10 +480,70 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                 className="btn-primary text-xs py-2 px-5"
               >
                 <Plus className="w-4 h-4 mr-1.5" />
-                Select Multiple Photos
+                Select Photos / Videos
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowVideoUrlForm((prev) => !prev)}
+                className="btn-secondary text-xs py-2 px-4 inline-flex items-center gap-1.5"
+              >
+                <Link2 className="w-3.5 h-3.5 text-[#FF6B18]" />
+                <span>Add Video URL</span>
               </button>
             </div>
           </div>
+
+          {/* EXTERNAL VIDEO LINK FORM (YouTube, Vimeo, or MP4 Link) */}
+          {showVideoUrlForm && (
+            <form
+              onSubmit={handleAddVideoLink}
+              className="p-4 bg-[#111318] border border-[#FF6B18]/40 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B18] flex items-center gap-1.5">
+                  <Film className="w-3.5 h-3.5" />
+                  Add Site Video Link (YouTube, Vimeo, or Direct MP4 URL)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowVideoUrlForm(false)}
+                  className="text-xs text-[#7A838E] hover:text-white"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="url"
+                  required
+                  value={videoUrlInput}
+                  onChange={(e) => setVideoUrlInput(e.target.value)}
+                  placeholder="https://youtube.com/watch?v=... or https://.../video.mp4"
+                  className="sm:col-span-2 bg-[#171A20] border border-white/15 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                />
+                <input
+                  type="text"
+                  value={videoCaptionInput}
+                  onChange={(e) => setVideoCaptionInput(e.target.value)}
+                  placeholder="Video title / caption"
+                  className="bg-[#171A20] border border-white/15 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                />
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <input
+                  type="text"
+                  value={videoDescInput}
+                  onChange={(e) => setVideoDescInput(e.target.value)}
+                  placeholder="Optional description or operational note..."
+                  className="flex-1 bg-[#171A20] border border-white/15 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                />
+                <button type="submit" className="btn-primary text-xs py-2 px-5 whitespace-nowrap">
+                  Attach Video to {targetUploadCategory}
+                </button>
+              </div>
+            </form>
+          )}
 
           {/* ERROR NOTICE */}
           {uploadError && (
@@ -504,7 +610,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
             {/* Category Filter Pills */}
             <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1">
-              {['All', ...CATEGORIES].map((cat) => (
+              {['All', ...CATEGORIES, ...(videoCount > 0 ? ['Videos'] : [])].map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
@@ -561,18 +667,24 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                   >
                     {/* Thumbnail & Overlays */}
                     <div className="relative h-44 bg-black overflow-hidden">
-                      <img
+                      <MediaRenderer
                         src={photo.url}
                         alt={photo.caption || ''}
-                        loading="lazy"
+                        mediaType={photo.mediaType}
+                        mode="thumbnail"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
 
-                      {/* Category Badge */}
-                      <div className="absolute top-2 left-2">
+                      {/* Category & Media Type Badges */}
+                      <div className="absolute top-2 left-2 flex items-center gap-1">
                         <span className="px-2 py-0.5 bg-[#111318]/90 text-[9px] font-bold uppercase tracking-wider text-[#FF6B18] border border-white/10">
                           {photo.category}
                         </span>
+                        {isVideoMedia(photo.url, photo.mediaType) && (
+                          <span className="px-1.5 py-0.5 bg-[#FF6B18] text-[#111318] text-[9px] font-black uppercase tracking-wider">
+                            VIDEO
+                          </span>
+                        )}
                       </div>
 
                       {/* Order Number Badge & Drag Handle */}
@@ -719,7 +831,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
         {/* Footer info & close */}
         <div className="p-4 bg-[#111318] border-t border-white/10 flex items-center justify-between text-xs text-[#7A838E]">
           <span>
-            {photos.length} photographs stored permanently. All changes sync automatically to the public website.
+            {imageCount} photos and {videoCount} videos stored permanently. All changes sync automatically to the public website.
           </span>
           <button type="button" onClick={onClose} className="btn-secondary text-xs py-1.5 px-4">
             Done
@@ -754,10 +866,21 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
             className="relative flex-1 flex items-center justify-center my-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
+            <MediaRenderer
+              key={filteredPhotos[previewPhotoIndex].id}
               src={filteredPhotos[previewPhotoIndex].url}
-              alt=""
-              className="max-h-[75vh] max-w-full object-contain"
+              alt={filteredPhotos[previewPhotoIndex].caption || ''}
+              mediaType={filteredPhotos[previewPhotoIndex].mediaType}
+              mode="player"
+              autoPlay
+              className={
+                detectMediaKind(
+                  filteredPhotos[previewPhotoIndex].url,
+                  filteredPhotos[previewPhotoIndex].mediaType
+                ) === 'embed'
+                  ? 'w-[85vw] max-w-4xl aspect-video border border-white/15 bg-black'
+                  : 'max-h-[75vh] max-w-full object-contain'
+              }
             />
 
             {/* Prev Button */}

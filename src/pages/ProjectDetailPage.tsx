@@ -2,6 +2,13 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchProjectBySlug } from '../lib/supabase';
 import { Project, ProjectPhoto, ProjectPhotoCategory } from '../types';
+import { MediaRenderer } from '../components/ui/MediaRenderer';
+import {
+  detectMediaKind,
+  isVideoMedia,
+  getProjectMediaCounts,
+  formatMediaCountLabel,
+} from '../lib/mediaUtils';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -16,6 +23,7 @@ import {
   X,
   Layers,
   Image as ImageIcon,
+  Film,
 } from 'lucide-react';
 
 const CATEGORIES: ProjectPhotoCategory[] = [
@@ -86,15 +94,26 @@ export const ProjectDetailPage: React.FC = () => {
     return fallbackList;
   }, [project]);
 
-  // Filtered photos based on selected category tab
+  // Filtered photos/videos based on selected category tab
   const filteredPhotos = useMemo(() => {
     if (selectedCategory === 'All') return allProjectPhotos;
+    if (selectedCategory === 'Videos') {
+      return allProjectPhotos.filter((p) => isVideoMedia(p.url, p.mediaType));
+    }
     return allProjectPhotos.filter((p) => p.category === selectedCategory);
   }, [allProjectPhotos, selectedCategory]);
 
-  // Category counts
+  // Category & media counts
+  const { photoCount, videoCount } = useMemo(
+    () => getProjectMediaCounts({ photos: allProjectPhotos, media: project?.media }),
+    [allProjectPhotos, project?.media]
+  );
+
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: allProjectPhotos.length };
+    const counts: Record<string, number> = {
+      All: allProjectPhotos.length,
+      Videos: allProjectPhotos.filter((p) => isVideoMedia(p.url, p.mediaType)).length,
+    };
     CATEGORIES.forEach((cat) => {
       counts[cat] = allProjectPhotos.filter((p) => p.category === cat).length;
     });
@@ -184,8 +203,8 @@ export const ProjectDetailPage: React.FC = () => {
               )}
               {allProjectPhotos.length > 0 && (
                 <span className="px-3 py-1 bg-[#FF6B18]/15 border border-[#FF6B18]/30 text-[10px] font-semibold uppercase tracking-wider text-[#FF6B18] flex items-center gap-1.5">
-                  <ImageIcon className="w-3 h-3" />
-                  {allProjectPhotos.length} Project Photos
+                  {videoCount > 0 ? <Film className="w-3 h-3" /> : <ImageIcon className="w-3 h-3" />}
+                  {formatMediaCountLabel(photoCount, videoCount)}
                 </span>
               )}
             </div>
@@ -249,34 +268,59 @@ export const ProjectDetailPage: React.FC = () => {
 
         {/* Primary Hero Preview & Quick Switcher */}
         <div className="py-12 space-y-4">
-          <div className="relative h-[400px] sm:h-[550px] bg-[#171A20] border border-white/10 overflow-hidden group">
-            <img
-              src={selectedPhoto || project.cover_url}
-              alt={project.title}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
-              <div>
-                <span className="inline-block px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#FF6B18] text-[#111318] mb-1">
-                  Primary Visual Showcase
-                </span>
-                <p className="text-sm font-semibold text-white drop-shadow-md">
-                  {project.title}
-                </p>
+          {(() => {
+            const heroUrl = selectedPhoto || project.cover_url;
+            const activeHeroItem = allProjectPhotos.find((p) => p.url === heroUrl);
+            const isHeroVideo = isVideoMedia(heroUrl, activeHeroItem?.mediaType);
+
+            return (
+              <div className="relative h-[400px] sm:h-[550px] bg-[#171A20] border border-white/10 overflow-hidden group">
+                <MediaRenderer
+                  src={heroUrl}
+                  alt={activeHeroItem?.caption || project.title}
+                  mediaType={activeHeroItem?.mediaType}
+                  mode={isHeroVideo ? 'player' : 'thumbnail'}
+                  showVideoBadge={false}
+                  className={
+                    isHeroVideo
+                      ? 'w-full h-full object-contain bg-black'
+                      : 'w-full h-full object-cover transition-transform duration-700 group-hover:scale-102'
+                  }
+                />
+                {!isHeroVideo && (
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+                )}
+                <div
+                  className={
+                    isHeroVideo
+                      ? 'absolute top-4 right-4 z-10'
+                      : 'absolute bottom-6 left-6 right-6 flex items-end justify-between'
+                  }
+                >
+                  {!isHeroVideo && (
+                    <div>
+                      <span className="inline-block px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#FF6B18] text-[#111318] mb-1">
+                        Primary Visual Showcase
+                      </span>
+                      <p className="text-sm font-semibold text-white drop-shadow-md">
+                        {activeHeroItem?.caption || project.title}
+                      </p>
+                    </div>
+                  )}
+                  <button
+                    onClick={() => {
+                      const idx = filteredPhotos.findIndex((p) => p.url === heroUrl);
+                      setLightboxIndex(idx >= 0 ? idx : 0);
+                    }}
+                    className="btn-secondary text-xs py-2 px-3.5 bg-black/70 backdrop-blur-sm border-white/20 text-white hover:text-[#FF6B18] inline-flex items-center gap-1.5"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Enlarge</span>
+                  </button>
+                </div>
               </div>
-              <button
-                onClick={() => {
-                  const idx = filteredPhotos.findIndex((p) => p.url === (selectedPhoto || project.cover_url));
-                  setLightboxIndex(idx >= 0 ? idx : 0);
-                }}
-                className="btn-secondary text-xs py-2 px-3.5 bg-black/70 backdrop-blur-sm border-white/20 text-white hover:text-[#FF6B18] inline-flex items-center gap-1.5"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span>Enlarge</span>
-              </button>
-            </div>
-          </div>
+            );
+          })()}
 
           {/* Reel Thumbnails if multiple */}
           {allProjectPhotos.length > 1 && (
@@ -290,9 +334,15 @@ export const ProjectDetailPage: React.FC = () => {
                       ? 'border-[#FF6B18]'
                       : 'border-white/10 opacity-60 hover:opacity-100'
                   }`}
-                  title={photo.caption || `Photo ${i + 1}`}
+                  title={photo.caption || `Media ${i + 1}`}
                 >
-                  <img src={photo.url} alt="" className="w-full h-full object-cover" />
+                  <MediaRenderer
+                    src={photo.url}
+                    alt=""
+                    mediaType={photo.mediaType}
+                    mode="thumbnail"
+                    className="w-full h-full object-cover"
+                  />
                 </button>
               ))}
               {allProjectPhotos.length > 10 && (
@@ -386,18 +436,21 @@ export const ProjectDetailPage: React.FC = () => {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#171A20] border border-white/10 text-[#FF6B18] text-xs font-bold uppercase tracking-wider mb-2">
                 <Layers className="w-3.5 h-3.5" />
-                <span>On-Site Photographic Record</span>
+                <span>On-Site Photographic &amp; Video Record</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F5F2]">
-                Project Gallery & Process Documentation
+                Project Gallery &amp; Process Documentation
               </h2>
               <p className="text-xs sm:text-sm text-[#7A838E] mt-1">
-                Visual log across site inspection, progressive earthwork, treatment stages, and final completion.
+                Visual log of site photos and videos across inspection, progressive earthwork, treatment stages, and completion.
               </p>
             </div>
 
             <div className="text-xs text-[#B9C0C9] font-mono bg-[#171A20] px-3 py-1.5 border border-white/10 self-start md:self-auto">
-              Total Photographs: <span className="text-[#FF6B18] font-bold">{allProjectPhotos.length}</span>
+              Total Media:{' '}
+              <span className="text-[#FF6B18] font-bold">
+                {formatMediaCountLabel(photoCount, videoCount)}
+              </span>
             </div>
           </div>
 
@@ -414,7 +467,7 @@ export const ProjectDetailPage: React.FC = () => {
                   : 'bg-[#171A20] text-[#B9C0C9] border-white/10 hover:border-white/30 hover:text-white'
               }`}
             >
-              All Photographs ({categoryCounts['All'] || 0})
+              All Media ({categoryCounts['All'] || 0})
             </button>
 
             {CATEGORIES.map((cat) => {
@@ -443,47 +496,79 @@ export const ProjectDetailPage: React.FC = () => {
                 </button>
               );
             })}
+
+            {videoCount > 0 && (
+              <button
+                onClick={() => {
+                  setSelectedCategory('Videos');
+                  setVisibleCount(12);
+                }}
+                className={`px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-all border flex items-center gap-1.5 ${
+                  selectedCategory === 'Videos'
+                    ? 'bg-[#FF6B18] text-[#111318] border-[#FF6B18]'
+                    : 'bg-[#171A20] text-[#B9C0C9] border-white/10 hover:border-white/30 hover:text-white'
+                }`}
+              >
+                <Film className="w-3.5 h-3.5" />
+                <span>Videos</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-none font-mono ${
+                    selectedCategory === 'Videos' ? 'bg-black/20 text-[#111318]' : 'bg-white/5 text-[#7A838E]'
+                  }`}
+                >
+                  {videoCount}
+                </span>
+              </button>
+            )}
           </div>
 
-          {/* Photos Grid */}
+          {/* Media Grid */}
           {filteredPhotos.length === 0 ? (
             <div className="p-12 text-center bg-[#171A20] border border-white/10 text-[#7A838E]">
               <ImageIcon className="w-10 h-10 mx-auto text-[#FF6B18]/40 mb-3" />
-              <p className="text-sm font-semibold text-[#F5F5F2]">No photographs in {selectedCategory}</p>
-              <p className="text-xs mt-1">Select another category or view all project photos above.</p>
+              <p className="text-sm font-semibold text-[#F5F5F2]">No media items in {selectedCategory}</p>
+              <p className="text-xs mt-1">Select another category or view all project media above.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              {visiblePhotos.map((photo, index) => (
-                <div
-                  key={photo.id || index}
-                  onClick={() => setLightboxIndex(index)}
-                  className="group relative bg-[#171A20] border border-white/10 hover:border-[#FF6B18] transition-all duration-300 overflow-hidden flex flex-col cursor-pointer"
-                >
-                  {/* Photo Thumbnail */}
-                  <div className="aspect-[4/3] w-full overflow-hidden relative bg-[#111318]">
-                    <img
-                      src={photo.url}
-                      alt={photo.caption || project.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+              {visiblePhotos.map((photo, index) => {
+                const isVideo = isVideoMedia(photo.url, photo.mediaType);
+                return (
+                  <div
+                    key={photo.id || index}
+                    onClick={() => setLightboxIndex(index)}
+                    className="group relative bg-[#171A20] border border-white/10 hover:border-[#FF6B18] transition-all duration-300 overflow-hidden flex flex-col cursor-pointer"
+                  >
+                    {/* Media Thumbnail */}
+                    <div className="aspect-[4/3] w-full overflow-hidden relative bg-[#111318]">
+                      <MediaRenderer
+                        src={photo.url}
+                        alt={photo.caption || project.title}
+                        mediaType={photo.mediaType}
+                        mode="thumbnail"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
 
-                    {/* Category Badge */}
-                    <div className="absolute top-2 left-2 z-10">
-                      <span className="inline-block px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-black/80 backdrop-blur-sm text-[#FF6B18] border border-white/10">
-                        {photo.category}
-                      </span>
-                    </div>
+                      {/* Category & Video Badges */}
+                      <div className="absolute top-2 left-2 z-10 flex items-center gap-1">
+                        <span className="inline-block px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-black/80 backdrop-blur-sm text-[#FF6B18] border border-white/10">
+                          {photo.category}
+                        </span>
+                        {isVideo && (
+                          <span className="inline-block px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-[#FF6B18] text-[#111318]">
+                            VIDEO
+                          </span>
+                        )}
+                      </div>
 
-                    {/* Enlarge Hover Overlay */}
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="px-3 py-1.5 bg-[#FF6B18] text-[#111318] text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
-                        <Maximize2 className="w-3.5 h-3.5" />
-                        <span>Enlarge</span>
-                      </span>
+                      {/* Enlarge Hover Overlay */}
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="px-3 py-1.5 bg-[#FF6B18] text-[#111318] text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
+                          <Maximize2 className="w-3.5 h-3.5" />
+                          <span>{isVideo ? 'Play Video' : 'Enlarge'}</span>
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
                   {/* Photo Info Caption */}
                   <div className="p-3.5 flex-1 flex flex-col justify-between">
@@ -503,7 +588,8 @@ export const ProjectDetailPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              ))}
+              );
+            })}
             </div>
           )}
 
@@ -551,7 +637,7 @@ export const ProjectDetailPage: React.FC = () => {
 
             {/* Counter */}
             <div className="text-xs font-mono text-[#F5F5F2]">
-              Photo <span className="text-[#FF6B18] font-bold">{lightboxIndex + 1}</span> of{' '}
+              Item <span className="text-[#FF6B18] font-bold">{lightboxIndex + 1}</span> of{' '}
               <span className="font-bold">{filteredPhotos.length}</span>
             </div>
 
@@ -581,12 +667,20 @@ export const ProjectDetailPage: React.FC = () => {
               <ChevronLeft className="w-6 h-6" />
             </button>
 
-            {/* Main Full-Size Image */}
+            {/* Main Full-Size Image or Video Player */}
             <div className="max-h-full max-w-full flex items-center justify-center">
-              <img
+              <MediaRenderer
+                key={currentLightboxPhoto.id || lightboxIndex}
                 src={currentLightboxPhoto.url}
                 alt={currentLightboxPhoto.caption || project.title}
-                className="max-h-[68vh] sm:max-h-[72vh] max-w-[90vw] object-contain border border-white/10 shadow-2xl"
+                mediaType={currentLightboxPhoto.mediaType}
+                mode="player"
+                autoPlay
+                className={
+                  detectMediaKind(currentLightboxPhoto.url, currentLightboxPhoto.mediaType) === 'embed'
+                    ? 'w-[88vw] max-w-5xl aspect-video border border-white/10 shadow-2xl bg-black'
+                    : 'max-h-[68vh] sm:max-h-[72vh] max-w-[90vw] object-contain border border-white/10 shadow-2xl'
+                }
               />
             </div>
 
@@ -636,7 +730,13 @@ export const ProjectDetailPage: React.FC = () => {
                         : 'border-white/10 opacity-50 hover:opacity-100'
                     }`}
                   >
-                    <img src={p.url} alt="" className="w-full h-full object-cover" />
+                    <MediaRenderer
+                      src={p.url}
+                      alt=""
+                      mediaType={p.mediaType}
+                      mode="thumbnail"
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>

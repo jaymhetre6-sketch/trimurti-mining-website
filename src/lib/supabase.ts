@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog, ProjectPhoto, ProjectPhotoCategory } from '../types';
 import { INITIAL_PROJECTS, INITIAL_SERVICES, INITIAL_GALLERY, INITIAL_NEWS } from './seedData';
 import { optimizeImage } from './imageOptimizer';
+import { isImageFile, isVideoFile, isVideoMedia } from './mediaUtils';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -252,6 +253,8 @@ export const saveProject = async (project: Partial<Project>): Promise<Project> =
     ? projectPhotos.map((p) => p.url)
     : (project.media && project.media.length > 0 ? project.media : []);
 
+  const firstImageUrl = projectPhotos.find((p) => !isVideoMedia(p.url, p.mediaType))?.url;
+
   const projectToSave: Project = {
     id: project.id || `p-${Date.now()}`,
     title: project.title || 'Untitled Project',
@@ -263,7 +266,7 @@ export const saveProject = async (project: Partial<Project>): Promise<Project> =
     description: project.description || '',
     scope: project.scope || [],
     equipment: project.equipment || [],
-    cover_url: project.cover_url || (projectPhotos[0]?.url || 'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1600&q=85'),
+    cover_url: project.cover_url || firstImageUrl || 'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1600&q=85',
     media: mediaUrls,
     photos: projectPhotos,
     status: project.status || 'published',
@@ -366,10 +369,12 @@ export const deleteProjectPhoto = async (
 
   const remainingPhotos = project.photos.filter((p) => p.id !== photoId);
 
-  // If deleted photo was the cover, choose next available or default
+  // If deleted item was the cover, choose next available image or default
   let coverUrl = project.cover_url;
   if (coverUrl === project.photos.find((p) => p.id === photoId)?.url) {
-    coverUrl = remainingPhotos[0]?.url || 'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1600&q=85';
+    coverUrl =
+      remainingPhotos.find((p) => !isVideoMedia(p.url, p.mediaType))?.url ||
+      'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1600&q=85';
   }
 
   return await saveProject({
@@ -385,10 +390,12 @@ export const deleteProjectPhoto = async (
 export const replaceProjectPhoto = async (
   projectId: string,
   photoId: string,
-  newUrl: string
+  newUrl: string,
+  mediaType?: 'image' | 'video'
 ): Promise<Project | null> => {
   return await updateProjectPhoto(projectId, photoId, {
     url: newUrl,
+    ...(mediaType ? { mediaType } : {}),
     uploaded_at: new Date().toISOString(),
   });
 };
@@ -468,11 +475,15 @@ export const fetchGallery = async (): Promise<GalleryItem[]> => {
 
 export const saveGalleryItem = async (item: Partial<GalleryItem>): Promise<GalleryItem> => {
   const isNew = !item.id;
+  const resolvedUrl =
+    item.image_url ||
+    'https://images.unsplash.com/photo-1711012604128-8339024a3e12?auto=format&fit=crop&w=1400&q=85';
   const toSave: GalleryItem = {
     id: item.id || `g-${Date.now()}`,
     title: item.title || 'Untitled Media',
     category: item.category || 'Mining Operations',
-    image_url: item.image_url || 'https://images.unsplash.com/photo-1711012604128-8339024a3e12?auto=format&fit=crop&w=1400&q=85',
+    image_url: resolvedUrl,
+    media_type: item.media_type || (isVideoMedia(resolvedUrl) ? 'video' : 'image'),
     caption: item.caption || '',
     is_featured: item.is_featured ?? false,
     order_num: item.order_num ?? 0,
@@ -480,8 +491,12 @@ export const saveGalleryItem = async (item: Partial<GalleryItem>): Promise<Galle
   };
 
   if (isLiveSupabase && supabase) {
-    const { data } = await supabase.from('gallery').upsert(toSave).select().single();
-    if (data) return data as GalleryItem;
+    const { data, error } = await supabase.from('gallery').upsert(toSave).select().single();
+    if (!error && data) return data as GalleryItem;
+    // Fallback if gallery table has not yet migrated the media_type column
+    const { media_type: _omit, ...legacyRow } = toSave;
+    const { data: legacyData } = await supabase.from('gallery').upsert(legacyRow).select().single();
+    if (legacyData) return { ...(legacyData as GalleryItem), media_type: toSave.media_type };
   }
 
   const local = getFromStorage<GalleryItem[]>(STORAGE_KEYS.GALLERY, INITIAL_GALLERY);
@@ -614,9 +629,12 @@ export const uploadMediaFile = async (
   shouldOptimize = true,
   onProgress?: (percent: number) => void
 ): Promise<string> => {
+  const isVid = isVideoFile(file);
+  const isImg = isImageFile(file);
+
   // Validate file type
-  if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-    throw new Error('Only image and video files are permitted.');
+  if (!isImg && !isVid) {
+    throw new Error('Only image and video files (JPG, PNG, WEBP, MP4, WEBM, MOV) are permitted.');
   }
 
   let fileToUpload = file;
@@ -624,7 +642,7 @@ export const uploadMediaFile = async (
 
   onProgress?.(15);
 
-  if (shouldOptimize && file.type.startsWith('image/')) {
+  if (shouldOptimize && isImg) {
     try {
       const optimized = isLiveSupabase
         ? await optimizeImage(file, 1920, 1200, 0.85)
@@ -637,12 +655,17 @@ export const uploadMediaFile = async (
     }
   }
 
-  // File size validation post-optimization (max 10MB)
-  if (fileToUpload.size > 10 * 1024 * 1024) {
-    throw new Error('File exceeds 10MB limit even after compression.');
+  // File size validation post-optimization (images up to 10MB; videos up to 50MB on live storage)
+  const maxBytes = isVid ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+  if (fileToUpload.size > maxBytes) {
+    throw new Error(
+      isVid
+        ? 'Video file exceeds 50MB upload limit. For larger videos, use "Add Video URL" (YouTube, Vimeo, or external MP4 link).'
+        : 'Image file exceeds 10MB limit even after compression.'
+    );
   }
 
-  const fileExt = fileToUpload.name.split('.').pop() || 'jpg';
+  const fileExt = fileToUpload.name.split('.').pop() || (isVid ? 'mp4' : 'jpg');
   const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
   const filePath = `uploads/${fileName}`;
 
@@ -658,6 +681,12 @@ export const uploadMediaFile = async (
       return data.publicUrl;
     }
     console.warn('Supabase storage upload error, falling back to base64 preview:', uploadError);
+  }
+
+  if (isVid && fileToUpload.size > 3.5 * 1024 * 1024) {
+    throw new Error(
+      'Local demo storage supports direct video files up to 3.5MB. Use "Add Video URL" (YouTube/Vimeo/MP4) or connect Supabase Storage for up to 50MB video files.'
+    );
   }
 
   onProgress?.(90);
@@ -680,7 +709,7 @@ export const uploadMediaFile = async (
 };
 
 /**
- * Uploads a single project photo and returns a structured ProjectPhoto item
+ * Uploads a single project photo or video and returns a structured ProjectPhoto item
  */
 export const uploadSingleProjectPhoto = async (
   file: File,
@@ -693,6 +722,7 @@ export const uploadSingleProjectPhoto = async (
   return {
     id: `photo-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
     url,
+    mediaType: isVideoFile(file) ? 'video' : 'image',
     category,
     caption: caption || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
     description: description || '',
@@ -700,6 +730,25 @@ export const uploadSingleProjectPhoto = async (
     uploaded_at: new Date().toISOString(),
   };
 };
+
+/**
+ * Creates a ProjectPhoto media entry from an external video link (MP4, YouTube, Vimeo)
+ */
+export const createProjectVideoItem = (
+  url: string,
+  category: ProjectPhotoCategory,
+  caption?: string,
+  description?: string
+): ProjectPhoto => ({
+  id: `video-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+  url: url.trim(),
+  mediaType: 'video',
+  category,
+  caption: caption?.trim() || 'Site Operations Video',
+  description: description?.trim() || '',
+  order: 0,
+  uploaded_at: new Date().toISOString(),
+});
 
 // ============================================================================
 // AUTHENTICATION HELPER

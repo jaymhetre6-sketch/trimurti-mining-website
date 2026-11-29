@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { fetchGallery } from '../../lib/supabase';
 import { GalleryItem } from '../../types';
+import { MediaRenderer } from '../ui/MediaRenderer';
+import { detectMediaKind, isVideoMedia } from '../../lib/mediaUtils';
 import { ArrowUpRight, Maximize2, X, Tag } from 'lucide-react';
 
 export const GalleryPreview: React.FC = () => {
@@ -47,19 +49,25 @@ export const GalleryPreview: React.FC = () => {
               onClick={() => setActiveMedia(item)}
               className="group relative h-72 bg-[#171A20] border border-white/[0.08] overflow-hidden cursor-pointer"
             >
-              <img
+              <MediaRenderer
                 src={item.image_url}
                 alt={item.title}
-                loading="lazy"
+                mediaType={item.media_type}
+                mode="thumbnail"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/30 to-transparent opacity-80 group-hover:opacity-60 transition-opacity" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/30 to-transparent opacity-80 group-hover:opacity-60 transition-opacity pointer-events-none" />
 
               {/* Tag & Title */}
-              <div className="absolute top-4 left-4">
+              <div className="absolute top-4 left-4 flex items-center gap-1.5">
                 <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 bg-[#111318]/80 backdrop-blur-md border border-white/10 text-[#FF6B18]">
                   {item.category}
                 </span>
+                {isVideoMedia(item.image_url, item.media_type) && (
+                  <span className="text-[10px] uppercase font-black tracking-wider px-2 py-1 bg-[#FF6B18] text-[#111318]">
+                    VIDEO
+                  </span>
+                )}
               </div>
 
               <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
@@ -112,11 +120,18 @@ export const GalleryPreview: React.FC = () => {
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="relative h-[65vh] bg-black">
-                <img
+              <div className="relative h-[65vh] bg-black flex items-center justify-center">
+                <MediaRenderer
                   src={activeMedia.image_url}
                   alt={activeMedia.title}
-                  className="w-full h-full object-contain"
+                  mediaType={activeMedia.media_type}
+                  mode="player"
+                  autoPlay
+                  className={
+                    detectMediaKind(activeMedia.image_url, activeMedia.media_type) === 'embed'
+                      ? 'w-full h-full'
+                      : 'w-full h-full object-contain'
+                  }
                 />
               </div>
 
