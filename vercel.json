@@ -19,8 +19,8 @@
       "destination": "/api/project-meta?slug=:slug"
     },
     {
-      "source": "/((?!about$|services$|projects$|projects/|gallery$|news$|contact$|sitemap\\.xml$|robots\\.txt$|logo\\.svg$|assets/|api/).*)",
-      "destination": "/index.html"
+      "source": "/((?!about$|services$|projects$|projects/|gallery$|news$|contact$|admin$|admin/login$|sitemap\\.xml$|robots\\.txt$|logo\\.svg$|assets/|api/).*)",
+      "destination": "/"
     }
   ],
   "headers": [

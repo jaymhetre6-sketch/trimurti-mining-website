@@ -335,11 +335,21 @@ export async function prerenderSeoOutputs({ rootDir, distDir }) {
   fs.mkdirSync(apiDir, { recursive: true });
   fs.writeFileSync(path.join(apiDir, '_template.html'), baseHtml, 'utf-8');
 
-  // Render static public pages
-  const publicStaticRoutes = ['/', '/about', '/services', '/projects', '/gallery', '/news', '/contact'];
+  // Render static public pages AND noindex admin entry HTMLs so cleanUrls serves HTTP 200 everywhere
+  const staticRoutesToPrerender = [
+    '/',
+    '/about',
+    '/services',
+    '/projects',
+    '/gallery',
+    '/news',
+    '/contact',
+    '/admin',
+    '/admin/login',
+  ];
   let renderedCount = 0;
 
-  for (const routePath of publicStaticRoutes) {
+  for (const routePath of staticRoutesToPrerender) {
     const routeMeta = seoRoutesJson.routes[routePath];
     if (!routeMeta) continue;
     const html = injectSeoIntoHtml(baseHtml, routeMeta, { gscToken });
@@ -348,7 +358,9 @@ export async function prerenderSeoOutputs({ rootDir, distDir }) {
       fs.writeFileSync(indexHtmlPath, html, 'utf-8');
     } else {
       const cleanName = routePath.replace(/^\/+/, '');
-      fs.writeFileSync(path.join(distDir, `${cleanName}.html`), html, 'utf-8');
+      const outPath = path.join(distDir, `${cleanName}.html`);
+      fs.mkdirSync(path.dirname(outPath), { recursive: true });
+      fs.writeFileSync(outPath, html, 'utf-8');
     }
     renderedCount++;
   }
@@ -410,12 +422,16 @@ export async function prerenderSeoOutputs({ rootDir, distDir }) {
     renderedCount++;
   }
 
-  // Generate fresh sitemap.xml cleanly into both dist/ and public/
+  // Keep public/sitemap.xml synchronized cleanly, and remove static dist/sitemap.xml so
+  // Vercel routes /sitemap.xml through /api/sitemap dynamically for live Supabase projects.
   const sitemapXml = buildSitemapXml(allProjects);
-  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
   fs.writeFileSync(path.join(rootDir, 'public', 'sitemap.xml'), sitemapXml, 'utf-8');
+  const distSitemapPath = path.join(distDir, 'sitemap.xml');
+  if (fs.existsSync(distSitemapPath)) {
+    fs.unlinkSync(distSitemapPath);
+  }
 
   console.log(
-    `[seo-prerender] Generated ${renderedCount} static HTML pages (${allProjects.length} project pages) & updated sitemap.xml`
+    `[seo-prerender] Generated ${renderedCount} static HTML pages (${allProjects.length} project pages) & updated public/sitemap.xml`
   );
 }
