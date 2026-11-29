@@ -39,11 +39,19 @@ const getFromStorage = <T>(key: string, defaultVal: T): T => {
   }
 };
 
+const DEAD_UNSPLASH_URL = 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85';
+const REPLACEMENT_UNSPLASH_URL = 'https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1400&q=85';
+
 const saveToStorage = <T>(key: string, val: T): void => {
   try {
     localStorage.setItem(key, JSON.stringify(val));
   } catch (err) {
     console.error('Storage save error:', err);
+    if (err instanceof DOMException && err.name === 'QuotaExceededError') {
+      throw new Error(
+        'Browser local storage limit reached. Configure Supabase Storage environment variables for unlimited large-scale photo uploads.'
+      );
+    }
   }
 };
 
@@ -53,31 +61,82 @@ const initLocalStorage = () => {
   if (existingProjects.length === 0) {
     saveToStorage(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
   } else {
-    // Migration: ensure every existing project has rich photos array populated
+    // Migration: ensure every existing project has rich photos array populated and no dead seed URLs
     let updatedNeeded = false;
     const migrated = existingProjects.map((p) => {
-      if (!p.photos || p.photos.length === 0) {
-        const seed = INITIAL_PROJECTS.find((ip) => ip.id === p.id || ip.slug === p.slug);
+      let next = p;
+      if (!next.photos || next.photos.length === 0) {
+        const seed = INITIAL_PROJECTS.find((ip) => ip.id === next.id || ip.slug === next.slug);
         if (seed?.photos) {
           updatedNeeded = true;
-          return { ...p, photos: seed.photos };
+          next = { ...next, photos: seed.photos };
         }
       }
-      return p;
+      if (next.photos?.some((ph) => ph.url === DEAD_UNSPLASH_URL)) {
+        updatedNeeded = true;
+        const seed = INITIAL_PROJECTS.find((ip) => ip.id === next.id || ip.slug === next.slug);
+        next = {
+          ...next,
+          photos: next.photos.map((ph) =>
+            ph.url === DEAD_UNSPLASH_URL
+              ? {
+                  ...ph,
+                  url: seed?.photos?.find((sp) => sp.id === ph.id)?.url || REPLACEMENT_UNSPLASH_URL,
+                }
+              : ph
+          ),
+        };
+      }
+      if (next.media?.includes(DEAD_UNSPLASH_URL)) {
+        updatedNeeded = true;
+        next = {
+          ...next,
+          media: next.media.map((m) => (m === DEAD_UNSPLASH_URL ? REPLACEMENT_UNSPLASH_URL : m)),
+        };
+      }
+      return next;
     });
     if (updatedNeeded) {
       saveToStorage(STORAGE_KEYS.PROJECTS, migrated);
     }
   }
 
-  if (!localStorage.getItem(STORAGE_KEYS.SERVICES)) {
+  const existingServices = getFromStorage<Service[]>(STORAGE_KEYS.SERVICES, []);
+  if (existingServices.length === 0) {
     saveToStorage(STORAGE_KEYS.SERVICES, INITIAL_SERVICES);
+  } else if (existingServices.some((s) => s.image_url === DEAD_UNSPLASH_URL)) {
+    saveToStorage(
+      STORAGE_KEYS.SERVICES,
+      existingServices.map((s) =>
+        s.image_url === DEAD_UNSPLASH_URL
+          ? {
+              ...s,
+              image_url:
+                INITIAL_SERVICES.find((is) => is.id === s.id)?.image_url || REPLACEMENT_UNSPLASH_URL,
+            }
+          : s
+      )
+    );
   }
   if (!localStorage.getItem(STORAGE_KEYS.GALLERY)) {
     saveToStorage(STORAGE_KEYS.GALLERY, INITIAL_GALLERY);
   }
-  if (!localStorage.getItem(STORAGE_KEYS.NEWS)) {
+  const existingNews = getFromStorage<NewsItem[]>(STORAGE_KEYS.NEWS, []);
+  if (existingNews.length === 0) {
     saveToStorage(STORAGE_KEYS.NEWS, INITIAL_NEWS);
+  } else if (existingNews.some((n) => n.cover_url === DEAD_UNSPLASH_URL)) {
+    saveToStorage(
+      STORAGE_KEYS.NEWS,
+      existingNews.map((n) =>
+        n.cover_url === DEAD_UNSPLASH_URL
+          ? {
+              ...n,
+              cover_url:
+                INITIAL_NEWS.find((inw) => inw.id === n.id)?.cover_url || REPLACEMENT_UNSPLASH_URL,
+            }
+          : n
+      )
+    );
   }
   if (!localStorage.getItem(STORAGE_KEYS.ENQUIRIES)) {
     saveToStorage(STORAGE_KEYS.ENQUIRIES, [
@@ -463,7 +522,7 @@ export const saveNewsItem = async (news: Partial<NewsItem>): Promise<NewsItem> =
     slug: news.slug || (news.title || 'news').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     excerpt: news.excerpt || '',
     content: news.content || '',
-    cover_url: news.cover_url || 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85',
+    cover_url: news.cover_url || REPLACEMENT_UNSPLASH_URL,
     category: news.category || 'Operational Update',
     published_at: news.published_at || new Date().toISOString(),
     is_published: news.is_published ?? true,
@@ -567,7 +626,9 @@ export const uploadMediaFile = async (
 
   if (shouldOptimize && file.type.startsWith('image/')) {
     try {
-      const optimized = await optimizeImage(file);
+      const optimized = isLiveSupabase
+        ? await optimizeImage(file, 1920, 1200, 0.85)
+        : await optimizeImage(file, 1280, 900, 0.72);
       fileToUpload = optimized.file;
       fallbackDataUrl = optimized.dataUrl;
       onProgress?.(45);

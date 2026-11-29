@@ -217,7 +217,7 @@ INSERT INTO public.services (order_num, title, slug, description, details, icon,
 VALUES 
   ('01', 'Mining Services', 'mining-services', 'End-to-end operational support for responsible, efficient mining activity.', 'Overburden removal, bench development, open-cast excavation, precision blasting assistance, drilling and quarry management with stringent regulatory and environmental compliance.', 'Pickaxe', 'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1400&q=85'),
   ('02', 'Infrastructure Development', 'infrastructure-development', 'Robust groundwork and infrastructure shaped around project requirements.', 'Site preparation, mass grade leveling, drainage network construction, industrial platform stabilization, retaining structures, and industrial facility foundations.', 'Building2', 'https://images.unsplash.com/photo-1711012604128-8339024a3e12?auto=format&fit=crop&w=1400&q=85'),
-  ('03', 'Civil Construction', 'civil-construction', 'Disciplined civil execution built on planning, coordination and site safety.', 'Heavy RCC foundations, structural culverts, drainage conduits, industrial retaining walls, and utility corridors tailored for industrial projects.', 'HardHat', 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85'),
+  ('03', 'Civil Construction', 'civil-construction', 'Disciplined civil execution built on planning, coordination and site safety.', 'Heavy RCC foundations, structural culverts, drainage conduits, industrial retaining walls, and utility corridors tailored for industrial projects.', 'HardHat', 'https://images.unsplash.com/photo-1517089152318-42ec560349c0?auto=format&fit=crop&w=1400&q=85'),
   ('04', 'Road Construction', 'road-construction', 'Reliable road formation and construction for industrial and public access.', 'Subgrade preparation, sub-base compaction, flexible and rigid pavement laying, heavy haul road construction for mine pits, and industrial access highways.', 'Milestone', 'https://images.unsplash.com/photo-1637669886956-bf0e1cc4f0d3?auto=format&fit=crop&w=1400&q=85'),
   ('05', 'Earthwork & Excavation', 'earthwork-excavation', 'Precision excavation, grading and land development for complex sites.', 'Mass cutting and filling, hillside slope cutting, embankment construction, soil stabilization, and GPS-guided heavy earthmoving.', 'Shovel', 'https://images.unsplash.com/photo-1719411606465-5143b163b608?auto=format&fit=crop&w=1400&q=85'),
   ('06', 'Material Handling', 'material-handling', 'Streamlined movement and handling of bulk materials across operations.', 'Crushing and screening logistics, internal haulage, tipper fleet dispatch, stockpile management, and bulk mineral transport.', 'Truck', 'https://images.unsplash.com/photo-1719411321415-acfbe793c0aa?auto=format&fit=crop&w=1400&q=85')
@@ -285,7 +285,7 @@ VALUES
     ARRAY['Subgrade stabilization', 'GSB & WMM layer laying', 'Asphalt paving & compaction', 'Cross-drainage culvert structures'],
     ARRAY['Asphalt Pavers', 'Pneumatic Tired Rollers', 'Tandem Vibratory Rollers', 'Transit Mixers'],
     'https://images.unsplash.com/photo-1637669886956-bf0e1cc4f0d3?auto=format&fit=crop&w=1400&q=85',
-    ARRAY['https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85'],
+    ARRAY['https://images.unsplash.com/photo-1711012604128-8339024a3e12?auto=format&fit=crop&w=1400&q=85'],
     'published',
     true,
     4
@@ -320,7 +320,7 @@ VALUES
     'zero-harm-safety-protocols',
     'Reinforced daily safety briefings, PPE compliance, and environmental dust-suppression standards implemented across all live projects.',
     'At Trimurti Mining and Infrastructure, worker safety and environmental stewardship remain foundational. Our updated standard operating procedures mandate regular equipment inspections, slope stability audits, continuous water sprinkling for dust containment, and emergency response readiness drills.',
-    'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85',
+    'https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1400&q=85',
     'Safety & Compliance',
     NOW() - INTERVAL '30 days',
     true

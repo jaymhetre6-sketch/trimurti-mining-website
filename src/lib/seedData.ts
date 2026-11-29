@@ -31,7 +31,7 @@ export const INITIAL_SERVICES: Service[] = [
     description: 'Disciplined civil execution built on planning, coordination and site safety.',
     details: 'Heavy reinforced concrete structures, box culverts, industrial retaining walls, specialized foundation pours, and drainage waterways designed to withstand extreme industrial operations.',
     icon: 'HardHat',
-    image_url: 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85',
+    image_url: 'https://images.unsplash.com/photo-1517089152318-42ec560349c0?auto=format&fit=crop&w=1400&q=85',
     is_active: true,
   },
   {
@@ -108,7 +108,7 @@ export const INITIAL_PROJECTS: Project[] = [
       },
       {
         id: 'photo-01-02',
-        url: 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85',
+        url: 'https://images.unsplash.com/photo-1719411606465-5143b163b608?auto=format&fit=crop&w=1400&q=85',
         caption: 'Geotechnical Slope Inspection',
         description: 'Engineers mapping rock fracture lines and establishing baseline safety berm elevations.',
         category: 'Site Inspection',
@@ -195,7 +195,7 @@ export const INITIAL_PROJECTS: Project[] = [
       },
       {
         id: 'photo-02-02',
-        url: 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85',
+        url: 'https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1400&q=85',
         caption: 'Benchmarking & Drone Survey',
         description: 'Digital terrain profiling and alignment pegging for cut-and-fill operations.',
         category: 'Site Inspection',
@@ -318,7 +318,7 @@ export const INITIAL_PROJECTS: Project[] = [
     ],
     cover_url: 'https://images.unsplash.com/photo-1637669886956-bf0e1cc4f0d3?auto=format&fit=crop&w=1400&q=85',
     media: [
-      'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85',
+      'https://images.unsplash.com/photo-1711012604128-8339024a3e12?auto=format&fit=crop&w=1400&q=85',
       'https://images.unsplash.com/photo-1637669886956-bf0e1cc4f0d3?auto=format&fit=crop&w=1400&q=85',
     ],
     photos: [
@@ -333,7 +333,7 @@ export const INITIAL_PROJECTS: Project[] = [
       },
       {
         id: 'photo-04-02',
-        url: 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85',
+        url: 'https://images.unsplash.com/photo-1711012604128-8339024a3e12?auto=format&fit=crop&w=1400&q=85',
         caption: 'Culvert & Drainage Alignment Audit',
         description: 'Cross-drainage structure survey and invert level inspections.',
         category: 'Site Inspection',
@@ -450,7 +450,7 @@ export const INITIAL_NEWS: NewsItem[] = [
     slug: 'zero-harm-safety-protocols',
     excerpt: 'Reinforced daily safety briefings, PPE compliance, and environmental dust-suppression standards implemented across all live projects.',
     content: 'At Trimurti Mining and Infrastructure, worker safety and environmental stewardship remain foundational. Our updated standard operating procedures mandate regular equipment inspections, slope stability audits, continuous water sprinkling for dust containment, and emergency response readiness drills across every operational site.',
-    cover_url: 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f3?auto=format&fit=crop&w=1400&q=85',
+    cover_url: 'https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1400&q=85',
     category: 'Safety & Compliance',
     published_at: '2026-02-28T14:00:00Z',
     is_published: true,

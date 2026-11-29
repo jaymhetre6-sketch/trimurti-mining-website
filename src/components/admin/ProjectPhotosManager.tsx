@@ -71,6 +71,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [draggedPhotoId, setDraggedPhotoId] = useState<string | null>(null);
   const [dragOverPhotoId, setDragOverPhotoId] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
@@ -105,6 +106,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
     if (fileList.length === 0) return;
 
     setIsUploading(true);
+    setUploadError(null);
 
     const initialQueue: UploadItemProgress[] = fileList.map((f, i) => ({
       id: `${Date.now()}-${i}`,
@@ -160,9 +162,13 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
     }
 
     if (uploadedPhotos.length > 0) {
-      const updated = await addProjectPhotos(project.id, uploadedPhotos);
-      if (updated) {
-        onProjectUpdated(updated);
+      try {
+        const updated = await addProjectPhotos(project.id, uploadedPhotos);
+        if (updated) {
+          onProjectUpdated(updated);
+        }
+      } catch (err) {
+        setUploadError(err instanceof Error ? err.message : 'Failed to save uploaded photographs.');
       }
     }
 
@@ -432,6 +438,23 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
               </button>
             </div>
           </div>
+
+          {/* ERROR NOTICE */}
+          {uploadError && (
+            <div className="p-3 bg-red-950/50 border border-red-500/40 text-red-200 text-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                <span>{uploadError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUploadError(null)}
+                className="text-red-300 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
           {/* UPLOAD PROGRESS LIST */}
           {uploadQueue.length > 0 && (

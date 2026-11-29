@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { fetchProjects } from '../../lib/supabase';
 import { Project } from '../../types';
-import { ArrowUpRight, MapPin, Tag } from 'lucide-react';
+import { ArrowUpRight, MapPin, Tag, Image as ImageIcon } from 'lucide-react';
 
 export const ProjectsSection: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -132,14 +132,23 @@ export const ProjectsSection: React.FC = () => {
                   )}
 
                   {/* Footer link to Project Details */}
-                  <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-bold text-[#B9C0C9]">
-                    <Link
-                      to={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1.5 text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors"
-                    >
-                      <span>View Project Details</span>
-                      <ArrowUpRight className="w-4 h-4 text-[#FF6B18] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    </Link>
+                  <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between gap-2 text-xs font-bold text-[#B9C0C9]">
+                    <div className="flex items-center gap-3">
+                      <Link
+                        to={`/projects/${project.slug}`}
+                        className="inline-flex items-center gap-1.5 text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors"
+                      >
+                        <span>View Project Details</span>
+                        <ArrowUpRight className="w-4 h-4 text-[#FF6B18] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </Link>
+                      <Link
+                        to={`/projects/${project.slug}#project-gallery`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#111318] border border-white/10 text-[10px] font-mono text-[#FF6B18] hover:border-[#FF6B18] transition-colors"
+                      >
+                        <ImageIcon className="w-3 h-3" />
+                        <span>{project.photos?.length || (project.media?.length ? project.media.length + 1 : 1)} Photos</span>
+                      </Link>
+                    </div>
 
                     <Link
                       to="/contact"
