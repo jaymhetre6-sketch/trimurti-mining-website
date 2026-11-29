@@ -1,3 +1,20 @@
+export type ProjectPhotoCategory =
+  | 'Before Work'
+  | 'Site Inspection'
+  | 'Work in Progress'
+  | 'Treatment Process'
+  | 'After Work';
+
+export interface ProjectPhoto {
+  id: string;
+  url: string;
+  caption?: string;
+  description?: string;
+  category: ProjectPhotoCategory;
+  order: number;
+  uploaded_at: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -11,6 +28,7 @@ export interface Project {
   equipment: string[];
   cover_url: string;
   media: string[];
+  photos?: ProjectPhoto[];
   status: 'published' | 'draft' | 'archived';
   featured: boolean;
   order_num?: number;

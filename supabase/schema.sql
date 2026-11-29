@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.projects (
   equipment TEXT[],
   cover_url TEXT NOT NULL,
   media TEXT[] DEFAULT '{}',
+  photos JSONB DEFAULT '[]',
   status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'draft', 'archived')),
   featured BOOLEAN DEFAULT false,
   order_num INTEGER DEFAULT 0,
@@ -324,3 +325,10 @@ VALUES
     NOW() - INTERVAL '30 days',
     true
   );
+
+-- ==============================================================================
+-- MIGRATION FOR UNLIMITED MULTI-PHOTO UPLOAD PER PROJECT
+-- Run this statement if your projects table was created before multi-photo support:
+-- ==============================================================================
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS photos JSONB DEFAULT '[]';
+

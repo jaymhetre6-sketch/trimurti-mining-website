@@ -23,6 +23,7 @@ import {
 } from '../../lib/supabase';
 import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog } from '../../types';
 import { BrandLogo } from '../../components/ui/BrandLogo';
+import { ProjectPhotosManager } from '../../components/admin/ProjectPhotosManager';
 import {
   Briefcase,
   Image,
@@ -71,6 +72,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Forms / Editing states
   const [editingProject, setEditingProject] = useState<Partial<Project> | null>(null);
+  const [managingPhotosProject, setManagingPhotosProject] = useState<Project | null>(null);
   const [editingService, setEditingService] = useState<Partial<Service> | null>(null);
   const [editingGallery, setEditingGallery] = useState<Partial<GalleryItem> | null>(null);
   const [editingNews, setEditingNews] = useState<Partial<NewsItem> | null>(null);
@@ -631,6 +633,39 @@ export const AdminDashboardPage: React.FC = () => {
                       )}
                     </div>
 
+                    {/* Dedicated Project Photographs Section */}
+                    <div className="p-4 bg-[#111318] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold text-[#F5F5F2] uppercase tracking-wider flex items-center gap-2">
+                          <span>Project Photographs</span>
+                          <span className="px-2 py-0.5 bg-[#FF6B18]/20 text-[#FF6B18] text-[10px] font-mono">
+                            {editingProject.photos?.length || 0} Photos
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-[#7A838E] mt-0.5">
+                          Multi-select unlimited photos across Before Work, Site Inspection, Work in Progress, Treatment Process, and After Work.
+                        </p>
+                      </div>
+
+                      {editingProject.id ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const fullProj = projects.find((p) => p.id === editingProject.id) || (editingProject as Project);
+                            setManagingPhotosProject(fullProj);
+                          }}
+                          className="btn-secondary text-xs py-2 px-3.5 inline-flex items-center gap-1.5 whitespace-nowrap"
+                        >
+                          <Image className="w-3.5 h-3.5 text-[#FF6B18]" />
+                          <span>Manage Project Photos</span>
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-[#7A838E] italic">
+                          Save project profile first to upload multiple photos
+                        </span>
+                      )}
+                    </div>
+
                     {/* Status & Featured */}
                     <div className="flex items-center gap-8 pt-2">
                       <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold">
@@ -687,6 +722,7 @@ export const AdminDashboardPage: React.FC = () => {
                         <th className="p-4">Project Title</th>
                         <th className="p-4">Category</th>
                         <th className="p-4">Location</th>
+                        <th className="p-4">Photos</th>
                         <th className="p-4">Status</th>
                         <th className="p-4 text-right">Actions</th>
                       </tr>
@@ -713,6 +749,17 @@ export const AdminDashboardPage: React.FC = () => {
                           <td className="p-4 text-[#7A838E]">{project.location || '—'}</td>
                           <td className="p-4">
                             <button
+                              type="button"
+                              onClick={() => setManagingPhotosProject(project)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-white/[0.04] border border-white/10 hover:border-[#FF6B18] text-[#F5F5F2] hover:text-[#FF6B18] transition-colors"
+                              title="Upload or manage project photographs"
+                            >
+                              <Image className="w-3.5 h-3.5 text-[#FF6B18]" />
+                              <span>{project.photos?.length || 0} Photos</span>
+                            </button>
+                          </td>
+                          <td className="p-4">
+                            <button
                               onClick={() => handleTogglePublishProject(project)}
                               className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${
                                 project.status === 'published'
@@ -724,6 +771,13 @@ export const AdminDashboardPage: React.FC = () => {
                             </button>
                           </td>
                           <td className="p-4 text-right space-x-2 whitespace-nowrap">
+                            <button
+                              onClick={() => setManagingPhotosProject(project)}
+                              className="p-1.5 text-[#B9C0C9] hover:text-[#FF6B18] transition-colors"
+                              title="Manage Photographs"
+                            >
+                              <Image className="w-4 h-4" />
+                            </button>
                             <button
                               onClick={() => handleEditProject(project)}
                               className="p-1.5 text-[#B9C0C9] hover:text-[#FF6B18] transition-colors"
@@ -1245,6 +1299,21 @@ export const AdminDashboardPage: React.FC = () => {
           )}
         </main>
       </div>
+
+      {/* Project Photos Management Modal */}
+      {managingPhotosProject && (
+        <ProjectPhotosManager
+          project={managingPhotosProject}
+          onProjectUpdated={(updatedProject) => {
+            setProjects((prev) => prev.map((p) => (p.id === updatedProject.id ? updatedProject : p)));
+            setManagingPhotosProject(updatedProject);
+            if (editingProject && editingProject.id === updatedProject.id) {
+              setEditingProject(updatedProject);
+            }
+          }}
+          onClose={() => setManagingPhotosProject(null)}
+        />
+      )}
     </div>
   );
 };

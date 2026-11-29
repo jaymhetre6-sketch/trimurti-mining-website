@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
-import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog } from '../types';
+import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog, ProjectPhoto, ProjectPhotoCategory } from '../types';
 import { INITIAL_PROJECTS, INITIAL_SERVICES, INITIAL_GALLERY, INITIAL_NEWS } from './seedData';
+import { optimizeImage } from './imageOptimizer';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -48,9 +49,27 @@ const saveToStorage = <T>(key: string, val: T): void => {
 
 // Initialize seed data in storage if not present
 const initLocalStorage = () => {
-  if (!localStorage.getItem(STORAGE_KEYS.PROJECTS)) {
+  const existingProjects = getFromStorage<Project[]>(STORAGE_KEYS.PROJECTS, []);
+  if (existingProjects.length === 0) {
     saveToStorage(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
+  } else {
+    // Migration: ensure every existing project has rich photos array populated
+    let updatedNeeded = false;
+    const migrated = existingProjects.map((p) => {
+      if (!p.photos || p.photos.length === 0) {
+        const seed = INITIAL_PROJECTS.find((ip) => ip.id === p.id || ip.slug === p.slug);
+        if (seed?.photos) {
+          updatedNeeded = true;
+          return { ...p, photos: seed.photos };
+        }
+      }
+      return p;
+    });
+    if (updatedNeeded) {
+      saveToStorage(STORAGE_KEYS.PROJECTS, migrated);
+    }
   }
+
   if (!localStorage.getItem(STORAGE_KEYS.SERVICES)) {
     saveToStorage(STORAGE_KEYS.SERVICES, INITIAL_SERVICES);
   }
@@ -156,8 +175,24 @@ export const fetchProjectBySlug = async (slug: string): Promise<Project | null> 
   return local.find((p) => p.slug === slug) || null;
 };
 
+export const fetchProjectById = async (id: string): Promise<Project | null> => {
+  if (isLiveSupabase && supabase) {
+    const { data, error } = await supabase.from('projects').select('*').eq('id', id).single();
+    if (!error && data) return data as Project;
+  }
+  const local = getFromStorage<Project[]>(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
+  return local.find((p) => p.id === id) || null;
+};
+
 export const saveProject = async (project: Partial<Project>): Promise<Project> => {
   const isNew = !project.id;
+  const projectPhotos = project.photos || [];
+
+  // Keep media array in sync with photo URLs
+  const mediaUrls = projectPhotos.length > 0
+    ? projectPhotos.map((p) => p.url)
+    : (project.media && project.media.length > 0 ? project.media : []);
+
   const projectToSave: Project = {
     id: project.id || `p-${Date.now()}`,
     title: project.title || 'Untitled Project',
@@ -169,8 +204,9 @@ export const saveProject = async (project: Partial<Project>): Promise<Project> =
     description: project.description || '',
     scope: project.scope || [],
     equipment: project.equipment || [],
-    cover_url: project.cover_url || 'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1600&q=85',
-    media: project.media || [],
+    cover_url: project.cover_url || (projectPhotos[0]?.url || 'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1600&q=85'),
+    media: mediaUrls,
+    photos: projectPhotos,
     status: project.status || 'published',
     featured: project.featured ?? false,
     order_num: project.order_num ?? 0,
@@ -207,6 +243,113 @@ export const deleteProject = async (id: string): Promise<void> => {
   const local = getFromStorage<Project[]>(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
   saveToStorage(STORAGE_KEYS.PROJECTS, local.filter((p) => p.id !== id));
   await logAudit('DELETE_PROJECT', 'Project', id);
+};
+
+// ============================================================================
+// PROJECT PHOTOS MANAGEMENT (UNLIMITED MULTIPLE UPLOAD, APPEND, REORDER, CATEGORIZE)
+// ============================================================================
+
+/**
+ * Appends new photos to an existing or draft project without overwriting previous photos.
+ * Supports unlimited additions anytime, even after project publication.
+ */
+export const addProjectPhotos = async (
+  projectId: string,
+  newPhotos: ProjectPhoto[]
+): Promise<Project | null> => {
+  const project = await fetchProjectById(projectId);
+  if (!project) return null;
+
+  const existingPhotos = project.photos || [];
+  const maxExistingOrder = existingPhotos.reduce((max, p) => Math.max(max, p.order || 0), 0);
+
+  const indexedNewPhotos: ProjectPhoto[] = newPhotos.map((photo, idx) => ({
+    ...photo,
+    order: photo.order || maxExistingOrder + idx + 1,
+  }));
+
+  const mergedPhotos = [...existingPhotos, ...indexedNewPhotos];
+
+  return await saveProject({
+    ...project,
+    photos: mergedPhotos,
+  });
+};
+
+/**
+ * Updates caption, description, category, or metadata for an individual photo.
+ */
+export const updateProjectPhoto = async (
+  projectId: string,
+  photoId: string,
+  updates: Partial<ProjectPhoto>
+): Promise<Project | null> => {
+  const project = await fetchProjectById(projectId);
+  if (!project || !project.photos) return null;
+
+  const updatedPhotos = project.photos.map((p) => (p.id === photoId ? { ...p, ...updates } : p));
+
+  return await saveProject({
+    ...project,
+    photos: updatedPhotos,
+  });
+};
+
+/**
+ * Deletes an individual photo from a project.
+ */
+export const deleteProjectPhoto = async (
+  projectId: string,
+  photoId: string
+): Promise<Project | null> => {
+  const project = await fetchProjectById(projectId);
+  if (!project || !project.photos) return null;
+
+  const remainingPhotos = project.photos.filter((p) => p.id !== photoId);
+
+  // If deleted photo was the cover, choose next available or default
+  let coverUrl = project.cover_url;
+  if (coverUrl === project.photos.find((p) => p.id === photoId)?.url) {
+    coverUrl = remainingPhotos[0]?.url || 'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1600&q=85';
+  }
+
+  return await saveProject({
+    ...project,
+    cover_url: coverUrl,
+    photos: remainingPhotos,
+  });
+};
+
+/**
+ * Replaces a photo image file while preserving its caption, description and category.
+ */
+export const replaceProjectPhoto = async (
+  projectId: string,
+  photoId: string,
+  newUrl: string
+): Promise<Project | null> => {
+  return await updateProjectPhoto(projectId, photoId, {
+    url: newUrl,
+    uploaded_at: new Date().toISOString(),
+  });
+};
+
+/**
+ * Reorders the photos array of a project (supporting drag and drop / move controls).
+ */
+export const reorderProjectPhotos = async (
+  projectId: string,
+  orderedPhotos: ProjectPhoto[]
+): Promise<Project | null> => {
+  const project = await fetchProjectById(projectId);
+  if (!project) return null;
+
+  const indexedPhotos = orderedPhotos.map((p, idx) => ({ ...p, order: idx + 1 }));
+
+  return await saveProject({
+    ...project,
+    photos: indexedPhotos,
+  });
 };
 
 // --- SERVICES ---
@@ -406,39 +549,95 @@ export const fetchAuditLogs = async (): Promise<AuditLog[]> => {
   return getFromStorage<AuditLog[]>(STORAGE_KEYS.AUDIT, []);
 };
 
-// --- STORAGE UPLOAD ---
-export const uploadMediaFile = async (file: File): Promise<string> => {
-  // Validate file type & size (max 10MB)
+// --- STORAGE UPLOAD WITH OPTIMIZATION ---
+export const uploadMediaFile = async (
+  file: File,
+  shouldOptimize = true,
+  onProgress?: (percent: number) => void
+): Promise<string> => {
+  // Validate file type
   if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
     throw new Error('Only image and video files are permitted.');
   }
-  if (file.size > 10 * 1024 * 1024) {
-    throw new Error('File exceeds 10MB limit.');
+
+  let fileToUpload = file;
+  let fallbackDataUrl = '';
+
+  onProgress?.(15);
+
+  if (shouldOptimize && file.type.startsWith('image/')) {
+    try {
+      const optimized = await optimizeImage(file);
+      fileToUpload = optimized.file;
+      fallbackDataUrl = optimized.dataUrl;
+      onProgress?.(45);
+    } catch (optErr) {
+      console.warn('Image optimization skipped, using original file:', optErr);
+    }
   }
 
-  const fileExt = file.name.split('.').pop() || 'jpg';
+  // File size validation post-optimization (max 10MB)
+  if (fileToUpload.size > 10 * 1024 * 1024) {
+    throw new Error('File exceeds 10MB limit even after compression.');
+  }
+
+  const fileExt = fileToUpload.name.split('.').pop() || 'jpg';
   const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
   const filePath = `uploads/${fileName}`;
 
   if (isLiveSupabase && supabase) {
+    onProgress?.(70);
     const { error: uploadError } = await supabase.storage
       .from('trimurti-media')
-      .upload(filePath, file, { cacheControl: '3600', upsert: false });
+      .upload(filePath, fileToUpload, { cacheControl: '3600', upsert: false });
 
     if (!uploadError) {
+      onProgress?.(100);
       const { data } = supabase.storage.from('trimurti-media').getPublicUrl(filePath);
       return data.publicUrl;
     }
     console.warn('Supabase storage upload error, falling back to base64 preview:', uploadError);
   }
 
-  // Fallback to Base64 Data URL for offline testing
+  onProgress?.(90);
+
+  // Fallback to Data URL for offline testing
+  if (fallbackDataUrl) {
+    onProgress?.(100);
+    return fallbackDataUrl;
+  }
+
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
+    reader.onload = () => {
+      onProgress?.(100);
+      resolve(reader.result as string);
+    };
     reader.onerror = () => reject(new Error('Failed to read file.'));
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(fileToUpload);
   });
+};
+
+/**
+ * Uploads a single project photo and returns a structured ProjectPhoto item
+ */
+export const uploadSingleProjectPhoto = async (
+  file: File,
+  category: ProjectPhotoCategory,
+  caption?: string,
+  description?: string,
+  onProgress?: (percent: number) => void
+): Promise<ProjectPhoto> => {
+  const url = await uploadMediaFile(file, true, onProgress);
+  return {
+    id: `photo-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+    url,
+    category,
+    caption: caption || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
+    description: description || '',
+    order: 0,
+    uploaded_at: new Date().toISOString(),
+  };
 };
 
 // ============================================================================

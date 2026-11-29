@@ -1,0 +1,705 @@
+import React, { useState, useRef } from 'react';
+import { Project, ProjectPhoto, ProjectPhotoCategory } from '../../types';
+import {
+  addProjectPhotos,
+  updateProjectPhoto,
+  deleteProjectPhoto,
+  replaceProjectPhoto,
+  reorderProjectPhotos,
+  uploadSingleProjectPhoto,
+  uploadMediaFile,
+} from '../../lib/supabase';
+import {
+  Upload,
+  X,
+  Trash2,
+  Edit2,
+  Check,
+  MoveUp,
+  MoveDown,
+  RefreshCw,
+  Image as ImageIcon,
+  Tag,
+  Maximize2,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Plus,
+  AlertCircle,
+  CheckCircle2,
+} from 'lucide-react';
+
+interface ProjectPhotosManagerProps {
+  project: Project;
+  onProjectUpdated: (updatedProject: Project) => void;
+  onClose: () => void;
+}
+
+const CATEGORIES: ProjectPhotoCategory[] = [
+  'Before Work',
+  'Site Inspection',
+  'Work in Progress',
+  'Treatment Process',
+  'After Work',
+];
+
+interface UploadItemProgress {
+  id: string;
+  name: string;
+  percent: number;
+  status: 'optimizing' | 'uploading' | 'completed' | 'error';
+  error?: string;
+}
+
+export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
+  project,
+  onProjectUpdated,
+  onClose,
+}) => {
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [targetUploadCategory, setTargetUploadCategory] = useState<ProjectPhotoCategory>('Work in Progress');
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadQueue, setUploadQueue] = useState<UploadItemProgress[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null);
+  const [editCaption, setEditCaption] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editCategory, setEditCategory] = useState<ProjectPhotoCategory>('Work in Progress');
+  const [previewPhotoIndex, setPreviewPhotoIndex] = useState<number | null>(null);
+  const [replacingPhotoId, setReplacingPhotoId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const replaceInputRef = useRef<HTMLInputElement>(null);
+
+  const photos = project.photos || [];
+
+  // Filtered photos
+  const filteredPhotos = photos
+    .filter((p) => {
+      const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
+      const matchSearch =
+        !searchQuery ||
+        (p.caption && p.caption.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()));
+      return matchCat && matchSearch;
+    })
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+  // Category count helper
+  const getCategoryCount = (cat: string) => {
+    if (cat === 'All') return photos.length;
+    return photos.filter((p) => p.category === cat).length;
+  };
+
+  // --- MULTI-PHOTO UPLOAD HANDLER ---
+  const handleFilesSelected = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+
+    const fileList = Array.from(files).filter(
+      (f) => f.type.startsWith('image/') || f.type.startsWith('video/')
+    );
+    if (fileList.length === 0) return;
+
+    setIsUploading(true);
+
+    const initialQueue: UploadItemProgress[] = fileList.map((f, i) => ({
+      id: `${Date.now()}-${i}`,
+      name: f.name,
+      percent: 0,
+      status: 'optimizing',
+    }));
+    setUploadQueue(initialQueue);
+
+    const uploadedPhotos: ProjectPhoto[] = [];
+
+    for (let i = 0; i < fileList.length; i++) {
+      const file = fileList[i];
+      const itemProgressId = initialQueue[i].id;
+
+      try {
+        setUploadQueue((prev) =>
+          prev.map((item) =>
+            item.id === itemProgressId ? { ...item, status: 'uploading', percent: 20 } : item
+          )
+        );
+
+        const photo = await uploadSingleProjectPhoto(
+          file,
+          targetUploadCategory,
+          '',
+          '',
+          (percent) => {
+            setUploadQueue((prev) =>
+              prev.map((item) =>
+                item.id === itemProgressId ? { ...item, percent } : item
+              )
+            );
+          }
+        );
+
+        uploadedPhotos.push(photo);
+
+        setUploadQueue((prev) =>
+          prev.map((item) =>
+            item.id === itemProgressId ? { ...item, percent: 100, status: 'completed' } : item
+          )
+        );
+      } catch (err) {
+        setUploadQueue((prev) =>
+          prev.map((item) =>
+            item.id === itemProgressId
+              ? { ...item, status: 'error', error: err instanceof Error ? err.message : 'Upload failed' }
+              : item
+          )
+        );
+      }
+    }
+
+    if (uploadedPhotos.length > 0) {
+      const updated = await addProjectPhotos(project.id, uploadedPhotos);
+      if (updated) {
+        onProjectUpdated(updated);
+      }
+    }
+
+    setIsUploading(false);
+    // Clear completed queue after 3 seconds
+    setTimeout(() => {
+      setUploadQueue((prev) => prev.filter((item) => item.status === 'error'));
+    }, 3000);
+  };
+
+  // --- DRAG AND DROP HANDLERS ---
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    handleFilesSelected(e.dataTransfer.files);
+  };
+
+  // --- PHOTO EDITING HANDLERS ---
+  const handleStartEdit = (p: ProjectPhoto) => {
+    setEditingPhotoId(p.id);
+    setEditCaption(p.caption || '');
+    setEditDescription(p.description || '');
+    setEditCategory(p.category || 'Work in Progress');
+  };
+
+  const handleSaveEdit = async (photoId: string) => {
+    const updated = await updateProjectPhoto(project.id, photoId, {
+      caption: editCaption,
+      description: editDescription,
+      category: editCategory,
+    });
+    if (updated) {
+      onProjectUpdated(updated);
+    }
+    setEditingPhotoId(null);
+  };
+
+  // --- DELETE HANDLER ---
+  const handleDeletePhoto = async (photoId: string) => {
+    if (!window.confirm('Delete this photograph from the project?')) return;
+    const updated = await deleteProjectPhoto(project.id, photoId);
+    if (updated) {
+      onProjectUpdated(updated);
+    }
+  };
+
+  // --- REPLACE HANDLER ---
+  const handleStartReplace = (photoId: string) => {
+    setReplacingPhotoId(photoId);
+    replaceInputRef.current?.click();
+  };
+
+  const handleFileReplacement = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !replacingPhotoId) return;
+
+    try {
+      const url = await uploadMediaFile(file, true);
+      const updated = await replaceProjectPhoto(project.id, replacingPhotoId, url);
+      if (updated) {
+        onProjectUpdated(updated);
+      }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Photo replacement failed.');
+    } finally {
+      setReplacingPhotoId(null);
+      if (replaceInputRef.current) replaceInputRef.current.value = '';
+    }
+  };
+
+  // --- REORDERING HANDLERS (Move Up / Down) ---
+  const handleMove = async (index: number, direction: 'up' | 'down') => {
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= filteredPhotos.length) return;
+
+    // Swap in filtered list and update global photos
+    const reorderedFiltered = [...filteredPhotos];
+    const temp = reorderedFiltered[index];
+    reorderedFiltered[index] = reorderedFiltered[newIndex];
+    reorderedFiltered[newIndex] = temp;
+
+    // Merge reordered items back into master photos list preserving others
+    const otherPhotos = photos.filter((p) => !filteredPhotos.some((fp) => fp.id === p.id));
+    const mergedReordered = [...otherPhotos, ...reorderedFiltered];
+
+    const updated = await reorderProjectPhotos(project.id, mergedReordered);
+    if (updated) {
+      onProjectUpdated(updated);
+    }
+  };
+
+  // --- FULLSCREEN VIEWER NAVIGATION ---
+  const handlePrevPreview = () => {
+    if (previewPhotoIndex === null) return;
+    setPreviewPhotoIndex(previewPhotoIndex > 0 ? previewPhotoIndex - 1 : filteredPhotos.length - 1);
+  };
+
+  const handleNextPreview = () => {
+    if (previewPhotoIndex === null) return;
+    setPreviewPhotoIndex(previewPhotoIndex < filteredPhotos.length - 1 ? previewPhotoIndex + 1 : 0);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-[#171A20] border border-white/10 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+        {/* Top Header */}
+        <div className="p-5 bg-[#111318] border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-[#FF6B18]/10 text-[#FF6B18] border border-[#FF6B18]/30">
+              <ImageIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B18]">
+                  Project Photographs Manager
+                </span>
+                <span className="px-2 py-0.5 bg-white/[0.06] text-[10px] text-[#B9C0C9] font-mono">
+                  {photos.length} total photos
+                </span>
+              </div>
+              <h2 className="text-base sm:text-lg font-bold text-[#F5F5F2] truncate max-w-lg">
+                {project.title}
+              </h2>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="p-2 text-[#B9C0C9] hover:text-white hover:bg-white/[0.05] transition-colors"
+            title="Close Manager"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Hidden File Inputs */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept="image/*,video/*"
+          className="hidden"
+          onChange={(e) => handleFilesSelected(e.target.files)}
+        />
+        <input
+          ref={replaceInputRef}
+          type="file"
+          accept="image/*,video/*"
+          className="hidden"
+          onChange={handleFileReplacement}
+        />
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {/* UPLOAD DROPZONE */}
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`p-6 sm:p-8 border-2 border-dashed transition-all text-center flex flex-col items-center justify-center gap-4 ${
+              isDragging
+                ? 'border-[#FF6B18] bg-[#FF6B18]/10'
+                : 'border-white/15 bg-[#111318]/60 hover:border-[#FF6B18]/50'
+            }`}
+          >
+            <div className="p-3 bg-white/[0.04] text-[#FF6B18] border border-white/10">
+              <Upload className="w-7 h-7" />
+            </div>
+
+            <div className="space-y-1 max-w-md">
+              <h3 className="text-sm font-bold text-[#F5F5F2]">
+                Drag and drop multiple project photographs here
+              </h3>
+              <p className="text-xs text-[#7A838E]">
+                Select 10, 50, 100 or more photos at once. Photos are automatically optimized for fast loading and permanently stored.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <div className="flex items-center gap-2 bg-[#171A20] border border-white/10 px-3 py-1.5 text-xs">
+                <span className="text-[#7A838E]">Upload as:</span>
+                <select
+                  value={targetUploadCategory}
+                  onChange={(e) => setTargetUploadCategory(e.target.value as ProjectPhotoCategory)}
+                  className="bg-transparent text-[#FF6B18] font-bold focus:outline-none"
+                >
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat} className="bg-[#171A20] text-[#F5F5F2]">
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                className="btn-primary text-xs py-2 px-5"
+              >
+                <Plus className="w-4 h-4 mr-1.5" />
+                Select Multiple Photos
+              </button>
+            </div>
+          </div>
+
+          {/* UPLOAD PROGRESS LIST */}
+          {uploadQueue.length > 0 && (
+            <div className="p-4 bg-[#111318] border border-white/10 space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#F5F5F2]">
+                  Uploading {uploadQueue.filter((u) => u.status === 'completed').length} of {uploadQueue.length} files
+                </span>
+                <span className="text-[#FF6B18] font-mono">
+                  {Math.round(
+                    (uploadQueue.reduce((acc, curr) => acc + curr.percent, 0) /
+                      (uploadQueue.length * 100)) *
+                      100
+                  )}
+                  %
+                </span>
+              </div>
+
+              <div className="w-full bg-white/10 h-1.5 overflow-hidden">
+                <div
+                  className="bg-[#FF6B18] h-full transition-all duration-300"
+                  style={{
+                    width: `${Math.round(
+                      (uploadQueue.reduce((acc, curr) => acc + curr.percent, 0) /
+                        (uploadQueue.length * 100)) *
+                        100
+                    )}%`,
+                  }}
+                />
+              </div>
+
+              <div className="max-h-36 overflow-y-auto space-y-1.5 divide-y divide-white/[0.04]">
+                {uploadQueue.map((item) => (
+                  <div key={item.id} className="pt-1.5 flex items-center justify-between text-[11px]">
+                    <span className="text-[#B9C0C9] truncate max-w-xs">{item.name}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-[#7A838E]">{item.status}</span>
+                      <span className="font-mono text-[#FF6B18]">{item.percent}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* FILTER & SEARCH BAR */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1">
+              {['All', ...CATEGORIES].map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-all border ${
+                    selectedCategory === cat
+                      ? 'bg-[#FF6B18] text-white border-[#FF6B18]'
+                      : 'bg-[#111318] text-[#B9C0C9] border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  {cat} ({getCategoryCount(cat)})
+                </button>
+              ))}
+            </div>
+
+            {/* Search Input */}
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search captions..."
+              className="bg-[#111318] border border-white/10 px-3 py-1.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18] min-w-[200px]"
+            />
+          </div>
+
+          {/* PHOTOS GRID */}
+          {filteredPhotos.length === 0 ? (
+            <div className="p-12 text-center bg-[#111318] border border-white/10 space-y-2">
+              <ImageIcon className="w-8 h-8 text-[#7A838E] mx-auto" />
+              <p className="text-sm font-semibold text-[#F5F5F2]">No photographs in this view</p>
+              <p className="text-xs text-[#7A838E]">
+                Upload photos above using drag-and-drop or the multi-select button.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {filteredPhotos.map((photo, index) => {
+                const isEditing = editingPhotoId === photo.id;
+
+                return (
+                  <div
+                    key={photo.id}
+                    className="bg-[#111318] border border-white/10 flex flex-col justify-between group overflow-hidden"
+                  >
+                    {/* Thumbnail & Overlays */}
+                    <div className="relative h-44 bg-black overflow-hidden">
+                      <img
+                        src={photo.url}
+                        alt={photo.caption || ''}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+
+                      {/* Category Badge */}
+                      <div className="absolute top-2 left-2">
+                        <span className="px-2 py-0.5 bg-[#111318]/90 text-[9px] font-bold uppercase tracking-wider text-[#FF6B18] border border-white/10">
+                          {photo.category}
+                        </span>
+                      </div>
+
+                      {/* Order Number Badge */}
+                      <div className="absolute top-2 right-2">
+                        <span className="px-1.5 py-0.5 bg-black/70 text-[9px] font-mono text-white">
+                          #{index + 1}
+                        </span>
+                      </div>
+
+                      {/* Hover Overlay with Preview & Replace */}
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewPhotoIndex(index)}
+                          className="p-2 bg-white/10 hover:bg-[#FF6B18] text-white transition-colors"
+                          title="Full-screen Preview"
+                        >
+                          <Maximize2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStartReplace(photo.id)}
+                          className="p-2 bg-white/10 hover:bg-[#FF6B18] text-white transition-colors"
+                          title="Replace Photo File"
+                        >
+                          <RefreshCw className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Metadata & Actions */}
+                    <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
+                      {isEditing ? (
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={editCaption}
+                            onChange={(e) => setEditCaption(e.target.value)}
+                            placeholder="Photo Caption"
+                            className="w-full bg-[#171A20] border border-white/15 px-2 py-1 text-xs text-[#F5F5F2]"
+                          />
+                          <textarea
+                            rows={2}
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
+                            placeholder="Description / Field Note"
+                            className="w-full bg-[#171A20] border border-white/15 px-2 py-1 text-xs text-[#F5F5F2] resize-none"
+                          />
+                          <select
+                            value={editCategory}
+                            onChange={(e) => setEditCategory(e.target.value as ProjectPhotoCategory)}
+                            className="w-full bg-[#171A20] border border-white/15 px-2 py-1 text-xs text-[#FF6B18]"
+                          >
+                            {CATEGORIES.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="flex gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveEdit(photo.id)}
+                              className="btn-primary text-[10px] py-1 px-3"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingPhotoId(null)}
+                              className="btn-secondary text-[10px] py-1 px-2"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <p className="text-xs font-bold text-[#F5F5F2] truncate">
+                            {photo.caption || 'Untitled Photograph'}
+                          </p>
+                          {photo.description && (
+                            <p className="text-[11px] text-[#7A838E] line-clamp-2 leading-tight">
+                              {photo.description}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Bottom Action Buttons: Reorder, Edit, Delete */}
+                      <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleMove(index, 'up')}
+                            disabled={index === 0}
+                            className="p-1 text-[#7A838E] hover:text-[#FF6B18] disabled:opacity-30"
+                            title="Move Earlier"
+                          >
+                            <MoveUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMove(index, 'down')}
+                            disabled={index === filteredPhotos.length - 1}
+                            className="p-1 text-[#7A838E] hover:text-[#FF6B18] disabled:opacity-30"
+                            title="Move Later"
+                          >
+                            <MoveDown className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleStartEdit(photo)}
+                            className="p-1 text-[#B9C0C9] hover:text-[#FF6B18]"
+                            title="Edit Caption & Category"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePhoto(photo.id)}
+                            className="p-1 text-[#B9C0C9] hover:text-red-400"
+                            title="Delete Photograph"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Footer info & close */}
+        <div className="p-4 bg-[#111318] border-t border-white/10 flex items-center justify-between text-xs text-[#7A838E]">
+          <span>
+            {photos.length} photographs stored permanently. All changes sync automatically to the public website.
+          </span>
+          <button type="button" onClick={onClose} className="btn-secondary text-xs py-1.5 px-4">
+            Done
+          </button>
+        </div>
+      </div>
+
+      {/* FULLSCREEN PREVIEW LIGHTBOX */}
+      {previewPhotoIndex !== null && filteredPhotos[previewPhotoIndex] && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/95 flex flex-col justify-between p-4 sm:p-8"
+          onClick={() => setPreviewPhotoIndex(null)}
+        >
+          <div className="flex items-center justify-between text-white z-10">
+            <div className="flex items-center gap-3">
+              <span className="text-xs uppercase font-bold text-[#FF6B18]">
+                {filteredPhotos[previewPhotoIndex].category}
+              </span>
+              <span className="text-xs text-[#7A838E] font-mono">
+                {previewPhotoIndex + 1} / {filteredPhotos.length}
+              </span>
+            </div>
+            <button
+              onClick={() => setPreviewPhotoIndex(null)}
+              className="p-2 text-white hover:text-[#FF6B18] bg-white/10"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div
+            className="relative flex-1 flex items-center justify-center my-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={filteredPhotos[previewPhotoIndex].url}
+              alt=""
+              className="max-h-[75vh] max-w-full object-contain"
+            />
+
+            {/* Prev Button */}
+            <button
+              onClick={handlePrevPreview}
+              className="absolute left-2 sm:left-6 p-3 bg-black/70 hover:bg-[#FF6B18] text-white transition-colors"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+
+            {/* Next Button */}
+            <button
+              onClick={handleNextPreview}
+              className="absolute right-2 sm:right-6 p-3 bg-black/70 hover:bg-[#FF6B18] text-white transition-colors"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          </div>
+
+          <div
+            className="max-w-2xl mx-auto text-center space-y-1 text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h4 className="text-base font-bold">
+              {filteredPhotos[previewPhotoIndex].caption || 'Untitled Photograph'}
+            </h4>
+            {filteredPhotos[previewPhotoIndex].description && (
+              <p className="text-xs text-[#B9C0C9]">
+                {filteredPhotos[previewPhotoIndex].description}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
