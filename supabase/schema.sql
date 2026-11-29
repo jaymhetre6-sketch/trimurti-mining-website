@@ -1,17 +1,23 @@
 -- ==============================================================================
 -- TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED
 -- Complete Production PostgreSQL Schema, Normalized Relations, RLS Policies & Storage
--- Safe to run multiple times (idempotent) in Supabase SQL Editor.
+-- Hardened per Supabase security & RLS best practices. Safe to run idempotently.
 -- ==============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+-- Private non-exposed schema for SECURITY DEFINER helpers
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC;
+GRANT USAGE ON SCHEMA private TO authenticated;
+
 -- ==============================================================================
--- 1. UPDATED_AT TRIGGER HELPER
+-- 1. UPDATED_AT TRIGGER HELPER (Immutable search_path)
 -- ==============================================================================
 CREATE OR REPLACE FUNCTION public.handle_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
   NEW.updated_at = TIMEZONE('utc'::text, NOW());
@@ -23,38 +29,42 @@ $$;
 -- 2. AUTHORIZED ADMIN ALLOWLIST & ACCESS CONTROL
 -- ==============================================================================
 CREATE TABLE IF NOT EXISTS public.admin_users (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   user_id UUID UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT UNIQUE NOT NULL,
   role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('super_admin', 'admin')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT TIMEZONE('utc'::text, NOW())
 );
 
--- Pre-register the official corporate admin email (admin still must authenticate via Supabase Auth)
+-- Pre-register the official corporate admin email (admin still must sign in via Supabase Auth)
 INSERT INTO public.admin_users (id, email, role)
 VALUES ('admin-official', 'trimurtimininginfrastructure@gmail.com', 'super_admin')
 ON CONFLICT (email) DO NOTHING;
 
--- Helper used by all write RLS policies & private enquiries read policy
-CREATE OR REPLACE FUNCTION public.is_admin()
+-- Private schema helper used by RLS policies (per-statement initplan cache friendly)
+CREATE OR REPLACE FUNCTION private.is_admin()
 RETURNS BOOLEAN
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
   SELECT
-    auth.role() = 'authenticated'
+    (SELECT auth.uid()) IS NOT NULL
+    AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
     AND (
       EXISTS (
         SELECT 1
         FROM public.admin_users au
-        WHERE au.user_id = auth.uid()
-           OR lower(au.email) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+        WHERE au.user_id = (SELECT auth.uid())
+           OR lower(au.email) = lower(COALESCE((SELECT auth.jwt()) ->> 'email', ''))
       )
-      OR (auth.jwt() -> 'app_metadata' ->> 'role') IN ('admin', 'super_admin')
+      OR ((SELECT auth.jwt()) -> 'app_metadata' ->> 'role') IN ('admin', 'super_admin')
     );
 $$;
+
+REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
 
 -- ==============================================================================
 -- 3. CORE TABLES
@@ -93,7 +103,7 @@ CREATE TRIGGER trg_company_settings_updated_at
 
 -- 3B. DIRECTORS / LEADERSHIP
 CREATE TABLE IF NOT EXISTS public.directors (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   name TEXT NOT NULL,
   designation TEXT NOT NULL DEFAULT 'Director',
   ownership_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (ownership_percent >= 0 AND ownership_percent <= 100),
@@ -115,7 +125,7 @@ CREATE TRIGGER trg_directors_updated_at
 
 -- 3C. PROJECTS
 CREATE TABLE IF NOT EXISTS public.projects (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   title TEXT NOT NULL,
   slug TEXT UNIQUE NOT NULL,
   category TEXT NOT NULL,
@@ -143,7 +153,7 @@ CREATE TRIGGER trg_projects_updated_at
 
 -- 3D. PROJECT IMAGES (NORMALIZED 10/50/100+ MULTI-PHOTO METADATA PER PROJECT)
 CREATE TABLE IF NOT EXISTS public.project_images (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   project_id TEXT NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
   storage_bucket TEXT NOT NULL DEFAULT 'project-media',
   storage_path TEXT NOT NULL DEFAULT '',
@@ -172,7 +182,7 @@ CREATE TRIGGER trg_project_images_updated_at
 
 -- 3E. GALLERY
 CREATE TABLE IF NOT EXISTS public.gallery (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   title TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Mining Operations',
   image_url TEXT NOT NULL,
@@ -188,7 +198,7 @@ CREATE TABLE IF NOT EXISTS public.gallery (
 
 -- 3F. SERVICES
 CREATE TABLE IF NOT EXISTS public.services (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   order_num TEXT NOT NULL,
   title TEXT NOT NULL,
   slug TEXT UNIQUE NOT NULL,
@@ -208,7 +218,7 @@ CREATE TRIGGER trg_services_updated_at
 
 -- 3G. NEWS & OPERATIONAL UPDATES
 CREATE TABLE IF NOT EXISTS public.news (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   title TEXT NOT NULL,
   slug TEXT UNIQUE NOT NULL,
   excerpt TEXT DEFAULT '',
@@ -228,7 +238,7 @@ CREATE TRIGGER trg_news_updated_at
 
 -- 3H. CONTACT ENQUIRIES (PUBLIC INSERT ONLY; ADMIN READ & MANAGE)
 CREATE TABLE IF NOT EXISTS public.contact_enquiries (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   phone TEXT DEFAULT '',
@@ -247,7 +257,7 @@ CREATE TRIGGER trg_contact_enquiries_updated_at
 
 -- 3I. AUDIT LOGS
 CREATE TABLE IF NOT EXISTS public.audit_logs (
-  id TEXT PRIMARY KEY DEFAULT uuid_generate_v4()::text,
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   user_id UUID DEFAULT auth.uid(),
   action TEXT NOT NULL,
   entity TEXT NOT NULL,
@@ -256,16 +266,39 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT TIMEZONE('utc'::text, NOW())
 );
 
--- Add missing columns safely if upgrading older tables
-ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS photos JSONB DEFAULT '[]'::jsonb;
-ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS cover_storage_path TEXT DEFAULT '';
-ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS media_type TEXT DEFAULT 'image';
-ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS storage_bucket TEXT DEFAULT 'site-media';
-ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS storage_path TEXT DEFAULT '';
-ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS is_published BOOLEAN DEFAULT true;
+-- ==============================================================================
+-- 4. EXPLICIT LEAST-PRIVILEGE DATA API GRANTS
+-- ==============================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT ON
+  public.company_settings,
+  public.directors,
+  public.projects,
+  public.project_images,
+  public.gallery,
+  public.services,
+  public.news
+TO anon;
+
+GRANT INSERT ON public.contact_enquiries TO anon;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+  public.company_settings,
+  public.directors,
+  public.projects,
+  public.project_images,
+  public.gallery,
+  public.services,
+  public.news,
+  public.contact_enquiries
+TO authenticated;
+
+GRANT SELECT, UPDATE ON public.admin_users TO authenticated;
+GRANT SELECT, INSERT ON public.audit_logs TO authenticated;
 
 -- ==============================================================================
--- 4. ROW LEVEL SECURITY (RLS) POLICIES
+-- 5. ROW LEVEL SECURITY (RLS) POLICIES (Single Permissive Policy Per Action)
 -- ==============================================================================
 ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.company_settings ENABLE ROW LEVEL SECURITY;
@@ -278,112 +311,217 @@ ALTER TABLE public.news ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_enquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
--- ADMIN_USERS: authenticated users can verify their own row only
+-- ADMIN_USERS: authenticated user can read/bind only their own allowlist row
 DROP POLICY IF EXISTS "Admin can read own allowlist row" ON public.admin_users;
 CREATE POLICY "Admin can read own allowlist row"
   ON public.admin_users FOR SELECT
   TO authenticated
   USING (
-    user_id = auth.uid()
-    OR lower(email) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+    user_id = (SELECT auth.uid())
+    OR lower(email) = lower(COALESCE((SELECT auth.jwt()) ->> 'email', ''))
+  );
+
+DROP POLICY IF EXISTS "Admin can bind own user_id once" ON public.admin_users;
+CREATE POLICY "Admin can bind own user_id once"
+  ON public.admin_users FOR UPDATE
+  TO authenticated
+  USING (
+    user_id IS NULL
+    AND lower(email) = lower(COALESCE((SELECT auth.jwt()) ->> 'email', ''))
+  )
+  WITH CHECK (
+    user_id = (SELECT auth.uid())
+    AND lower(email) = lower(COALESCE((SELECT auth.jwt()) ->> 'email', ''))
   );
 
 -- COMPANY SETTINGS
-DROP POLICY IF EXISTS "Public can view published company settings" ON public.company_settings;
-CREATE POLICY "Public can view published company settings"
+DROP POLICY IF EXISTS "Company settings read access" ON public.company_settings;
+CREATE POLICY "Company settings read access"
   ON public.company_settings FOR SELECT
-  USING (is_published = true);
+  TO anon, authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
 
-DROP POLICY IF EXISTS "Admins can manage company settings" ON public.company_settings;
-CREATE POLICY "Admins can manage company settings"
-  ON public.company_settings FOR ALL
+DROP POLICY IF EXISTS "Admins insert company settings" ON public.company_settings;
+CREATE POLICY "Admins insert company settings"
+  ON public.company_settings FOR INSERT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins update company settings" ON public.company_settings;
+CREATE POLICY "Admins update company settings"
+  ON public.company_settings FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins delete company settings" ON public.company_settings;
+CREATE POLICY "Admins delete company settings"
+  ON public.company_settings FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
 
 -- DIRECTORS
-DROP POLICY IF EXISTS "Public can view published directors" ON public.directors;
-CREATE POLICY "Public can view published directors"
+DROP POLICY IF EXISTS "Directors read access" ON public.directors;
+CREATE POLICY "Directors read access"
   ON public.directors FOR SELECT
-  USING (is_published = true);
+  TO anon, authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
 
-DROP POLICY IF EXISTS "Admins can manage directors" ON public.directors;
-CREATE POLICY "Admins can manage directors"
-  ON public.directors FOR ALL
+DROP POLICY IF EXISTS "Admins insert directors" ON public.directors;
+CREATE POLICY "Admins insert directors"
+  ON public.directors FOR INSERT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins update directors" ON public.directors;
+CREATE POLICY "Admins update directors"
+  ON public.directors FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins delete directors" ON public.directors;
+CREATE POLICY "Admins delete directors"
+  ON public.directors FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
 
 -- PROJECTS
-DROP POLICY IF EXISTS "Public can view published projects" ON public.projects;
-CREATE POLICY "Public can view published projects"
+DROP POLICY IF EXISTS "Projects read access" ON public.projects;
+CREATE POLICY "Projects read access"
   ON public.projects FOR SELECT
-  USING (status = 'published');
+  TO anon, authenticated
+  USING (status = 'published' OR (SELECT private.is_admin()));
 
-DROP POLICY IF EXISTS "Admins have full access to projects" ON public.projects;
-CREATE POLICY "Admins have full access to projects"
-  ON public.projects FOR ALL
+DROP POLICY IF EXISTS "Admins insert projects" ON public.projects;
+CREATE POLICY "Admins insert projects"
+  ON public.projects FOR INSERT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins update projects" ON public.projects;
+CREATE POLICY "Admins update projects"
+  ON public.projects FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins delete projects" ON public.projects;
+CREATE POLICY "Admins delete projects"
+  ON public.projects FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
 
 -- PROJECT IMAGES
-DROP POLICY IF EXISTS "Public can view images of published projects" ON public.project_images;
-CREATE POLICY "Public can view images of published projects"
+DROP POLICY IF EXISTS "Project images read access" ON public.project_images;
+CREATE POLICY "Project images read access"
   ON public.project_images FOR SELECT
+  TO anon, authenticated
   USING (
     EXISTS (
       SELECT 1 FROM public.projects p
       WHERE p.id = project_images.project_id
         AND p.status = 'published'
     )
+    OR (SELECT private.is_admin())
   );
 
-DROP POLICY IF EXISTS "Admins can manage project images" ON public.project_images;
-CREATE POLICY "Admins can manage project images"
-  ON public.project_images FOR ALL
+DROP POLICY IF EXISTS "Admins insert project images" ON public.project_images;
+CREATE POLICY "Admins insert project images"
+  ON public.project_images FOR INSERT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins update project images" ON public.project_images;
+CREATE POLICY "Admins update project images"
+  ON public.project_images FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins delete project images" ON public.project_images;
+CREATE POLICY "Admins delete project images"
+  ON public.project_images FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
 
 -- SERVICES
-DROP POLICY IF EXISTS "Public can view active services" ON public.services;
-CREATE POLICY "Public can view active services"
+DROP POLICY IF EXISTS "Services read access" ON public.services;
+CREATE POLICY "Services read access"
   ON public.services FOR SELECT
-  USING (is_active = true);
+  TO anon, authenticated
+  USING (is_active = true OR (SELECT private.is_admin()));
 
-DROP POLICY IF EXISTS "Admins have full access to services" ON public.services;
-CREATE POLICY "Admins have full access to services"
-  ON public.services FOR ALL
+DROP POLICY IF EXISTS "Admins insert services" ON public.services;
+CREATE POLICY "Admins insert services"
+  ON public.services FOR INSERT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins update services" ON public.services;
+CREATE POLICY "Admins update services"
+  ON public.services FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins delete services" ON public.services;
+CREATE POLICY "Admins delete services"
+  ON public.services FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
 
 -- GALLERY
-DROP POLICY IF EXISTS "Public can view published gallery" ON public.gallery;
-CREATE POLICY "Public can view published gallery"
+DROP POLICY IF EXISTS "Gallery read access" ON public.gallery;
+CREATE POLICY "Gallery read access"
   ON public.gallery FOR SELECT
-  USING (COALESCE(is_published, true) = true);
+  TO anon, authenticated
+  USING (COALESCE(is_published, true) = true OR (SELECT private.is_admin()));
 
-DROP POLICY IF EXISTS "Admins have full access to gallery" ON public.gallery;
-CREATE POLICY "Admins have full access to gallery"
-  ON public.gallery FOR ALL
+DROP POLICY IF EXISTS "Admins insert gallery" ON public.gallery;
+CREATE POLICY "Admins insert gallery"
+  ON public.gallery FOR INSERT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins update gallery" ON public.gallery;
+CREATE POLICY "Admins update gallery"
+  ON public.gallery FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins delete gallery" ON public.gallery;
+CREATE POLICY "Admins delete gallery"
+  ON public.gallery FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
 
 -- NEWS
-DROP POLICY IF EXISTS "Public can view published news" ON public.news;
-CREATE POLICY "Public can view published news"
+DROP POLICY IF EXISTS "News read access" ON public.news;
+CREATE POLICY "News read access"
   ON public.news FOR SELECT
-  USING (is_published = true);
+  TO anon, authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
 
-DROP POLICY IF EXISTS "Admins have full access to news" ON public.news;
-CREATE POLICY "Admins have full access to news"
-  ON public.news FOR ALL
+DROP POLICY IF EXISTS "Admins insert news" ON public.news;
+CREATE POLICY "Admins insert news"
+  ON public.news FOR INSERT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins update news" ON public.news;
+CREATE POLICY "Admins update news"
+  ON public.news FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins delete news" ON public.news;
+CREATE POLICY "Admins delete news"
+  ON public.news FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
 
 -- CONTACT ENQUIRIES: PUBLIC CAN ONLY INSERT; AUTHORIZED ADMINS READ/UPDATE/DELETE
 DROP POLICY IF EXISTS "Public can submit contact enquiries" ON public.contact_enquiries;
@@ -396,23 +534,40 @@ CREATE POLICY "Public can submit contact enquiries"
     AND char_length(trim(message)) > 0
   );
 
-DROP POLICY IF EXISTS "Admins can manage contact enquiries" ON public.contact_enquiries;
-CREATE POLICY "Admins can manage contact enquiries"
-  ON public.contact_enquiries FOR ALL
+DROP POLICY IF EXISTS "Admins select contact enquiries" ON public.contact_enquiries;
+CREATE POLICY "Admins select contact enquiries"
+  ON public.contact_enquiries FOR SELECT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  USING ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins update contact enquiries" ON public.contact_enquiries;
+CREATE POLICY "Admins update contact enquiries"
+  ON public.contact_enquiries FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins delete contact enquiries" ON public.contact_enquiries;
+CREATE POLICY "Admins delete contact enquiries"
+  ON public.contact_enquiries FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
 
 -- AUDIT LOGS
-DROP POLICY IF EXISTS "Admins can manage audit logs" ON public.audit_logs;
-CREATE POLICY "Admins can manage audit logs"
-  ON public.audit_logs FOR ALL
+DROP POLICY IF EXISTS "Admins select audit logs" ON public.audit_logs;
+CREATE POLICY "Admins select audit logs"
+  ON public.audit_logs FOR SELECT
   TO authenticated
-  USING (public.is_admin())
-  WITH CHECK (public.is_admin());
+  USING ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins insert audit logs" ON public.audit_logs;
+CREATE POLICY "Admins insert audit logs"
+  ON public.audit_logs FOR INSERT
+  TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
 
 -- ==============================================================================
--- 5. SUPABASE STORAGE BUCKETS & ACCESS POLICIES
+-- 6. SUPABASE STORAGE BUCKETS & ACCESS POLICIES (INSERT + SELECT + UPDATE + DELETE)
 -- ==============================================================================
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES
@@ -452,6 +607,7 @@ ON CONFLICT (id) DO UPDATE SET
 DROP POLICY IF EXISTS "Public can view media buckets" ON storage.objects;
 CREATE POLICY "Public can view media buckets"
   ON storage.objects FOR SELECT
+  TO anon, authenticated
   USING (bucket_id IN ('project-media', 'director-photos', 'site-media', 'trimurti-media'));
 
 DROP POLICY IF EXISTS "Admins can upload to media buckets" ON storage.objects;
@@ -459,7 +615,7 @@ CREATE POLICY "Admins can upload to media buckets"
   ON storage.objects FOR INSERT
   TO authenticated
   WITH CHECK (
-    public.is_admin()
+    (SELECT private.is_admin())
     AND bucket_id IN ('project-media', 'director-photos', 'site-media', 'trimurti-media')
   );
 
@@ -468,7 +624,11 @@ CREATE POLICY "Admins can update media buckets"
   ON storage.objects FOR UPDATE
   TO authenticated
   USING (
-    public.is_admin()
+    (SELECT private.is_admin())
+    AND bucket_id IN ('project-media', 'director-photos', 'site-media', 'trimurti-media')
+  )
+  WITH CHECK (
+    (SELECT private.is_admin())
     AND bucket_id IN ('project-media', 'director-photos', 'site-media', 'trimurti-media')
   );
 
@@ -477,12 +637,12 @@ CREATE POLICY "Admins can delete from media buckets"
   ON storage.objects FOR DELETE
   TO authenticated
   USING (
-    public.is_admin()
+    (SELECT private.is_admin())
     AND bucket_id IN ('project-media', 'director-photos', 'site-media', 'trimurti-media')
   );
 
 -- ==============================================================================
--- 6. VERIFIED SEED DATA (Zero Fabricated Numbers/Addresses/CIN)
+-- 7. VERIFIED SEED DATA (Zero Fabricated Numbers/Addresses/CIN)
 -- ==============================================================================
 
 INSERT INTO public.company_settings (
