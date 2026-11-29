@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Link } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { SeoHead } from './components/seo/SeoHead';
+import { CinematicLoader, shouldShowInitialLoader } from './components/ui/CinematicLoader';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -37,8 +38,15 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 };
 
 export const App: React.FC = () => {
+  const [showInitialLoader, setShowInitialLoader] = useState<boolean>(() =>
+    shouldShowInitialLoader()
+  );
+
   return (
     <BrowserRouter>
+      {showInitialLoader && (
+        <CinematicLoader onComplete={() => setShowInitialLoader(false)} />
+      )}
       <ScrollToTop />
       <SeoHead />
       <Routes>

@@ -8,6 +8,27 @@ interface BrandLogoProps {
   showSubtitle?: boolean;
 }
 
+interface BrandMarkProps {
+  className?: string;
+}
+
+export const BrandMark: React.FC<BrandMarkProps> = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 50 46" aria-hidden="true" className={`fill-none ${className}`}>
+    {/* Outer Triangle Profile in Brand Orange */}
+    <path
+      d="M3 41 25 3l22 38H34l-9-16-9 16H3Z"
+      className="fill-[#FF6B18] transition-colors duration-300 group-hover:fill-[#FF8238]"
+    />
+    {/* Inner Mountain Ridge in Steel Slate */}
+    <path
+      d="m16 41 9-16 9 16"
+      className="stroke-[#B9C0C9] stroke-[2.5]"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   light = true,
   isAdmin = false,
@@ -18,22 +39,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <Link to={isAdmin ? '/admin' : '/'} className={`group flex items-center gap-3 select-none ${className}`}>
       {/* Geometric Mountain / Mining Peak Icon */}
       <div className="relative w-8 h-8 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-        <svg
-          viewBox="0 0 50 46"
-          aria-hidden="true"
-          className="w-full h-full fill-none"
-        >
-          {/* Outer Triangle Profile in Brand Orange */}
-          <path
-            d="M3 41 25 3l22 38H34l-9-16-9 16H3Z"
-            className="fill-[#FF6B18] transition-colors duration-300 group-hover:fill-[#FF8238]"
-          />
-          {/* Inner Mountain Ridge in Steel Slate */}
-          <path
-            d="m16 41 9-16 9 16"
-            className="stroke-[#B9C0C9] stroke-[2.5] stroke-linecap-round stroke-linejoin-round"
-          />
-        </svg>
+        <BrandMark />
       </div>
 
       <div className="flex flex-col leading-none">
