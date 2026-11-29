@@ -19,12 +19,15 @@ import {
   updateEnquiryStatus,
   deleteEnquiry,
   fetchAuditLogs,
+  fetchCompanyProfile,
   uploadMediaFile,
 } from '../../lib/supabase';
-import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog } from '../../types';
+import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog, CompanyProfile } from '../../types';
+import { INITIAL_COMPANY_PROFILE } from '../../lib/seedData';
 import { BrandLogo } from '../../components/ui/BrandLogo';
 import { MediaRenderer } from '../../components/ui/MediaRenderer';
 import { ProjectPhotosManager } from '../../components/admin/ProjectPhotosManager';
+import { CompanyProfileEditor } from '../../components/admin/CompanyProfileEditor';
 import {
   isVideoFile,
   isVideoMedia,
@@ -63,7 +66,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<'projects' | 'gallery' | 'services' | 'news' | 'enquiries' | 'activity'>('projects');
+  const [activeTab, setActiveTab] = useState<'projects' | 'gallery' | 'services' | 'news' | 'company' | 'enquiries' | 'activity'>('projects');
 
   // Data States
   const [projects, setProjects] = useState<Project[]>([]);
@@ -72,6 +75,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [companyProfile, setCompanyProfile] = useState<CompanyProfile>(INITIAL_COMPANY_PROFILE);
 
   // Feedback & Loading
   const [actionLoading, setActionLoading] = useState(false);
@@ -107,13 +111,14 @@ export const AdminDashboardPage: React.FC = () => {
 
   const loadAllData = async () => {
     try {
-      const [projData, servData, gallData, newsData, enqData, auditData] = await Promise.all([
+      const [projData, servData, gallData, newsData, enqData, auditData, profileData] = await Promise.all([
         fetchProjects(false),
         fetchServices(),
         fetchGallery(),
         fetchNews(false),
         fetchEnquiries(),
         fetchAuditLogs(),
+        fetchCompanyProfile(),
       ]);
       setProjects(projData);
       setServices(servData);
@@ -121,6 +126,7 @@ export const AdminDashboardPage: React.FC = () => {
       setNews(newsData);
       setEnquiries(enqData);
       setAuditLogs(auditData);
+      setCompanyProfile(profileData);
     } catch (err) {
       console.error('Data load error:', err);
     }
@@ -390,6 +396,7 @@ export const AdminDashboardPage: React.FC = () => {
             { id: 'gallery', label: 'Field Gallery', icon: Image, count: gallery.length },
             { id: 'services', label: 'Services', icon: Wrench, count: services.length },
             { id: 'news', label: 'News & Updates', icon: Newspaper, count: news.length },
+            { id: 'company', label: 'Company & Leadership', icon: Building, count: companyProfile.directors.length },
             { id: 'enquiries', label: 'Client Inquiries', icon: Inbox, count: enquiries.filter((e) => e.status === 'new').length },
             { id: 'activity', label: 'Audit Trail', icon: Activity, count: auditLogs.length },
           ].map((tab) => {
@@ -1351,6 +1358,21 @@ export const AdminDashboardPage: React.FC = () => {
                 ))}
               </div>
             </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* TAB 7: COMPANY PROFILE & LEADERSHIP */}
+          {/* ============================================================== */}
+          {activeTab === 'company' && (
+            <CompanyProfileEditor
+              profile={companyProfile}
+              onSaved={async (updatedProfile) => {
+                setCompanyProfile(updatedProfile);
+                const logs = await fetchAuditLogs();
+                setAuditLogs(logs);
+              }}
+              onNotify={showNotification}
+            />
           )}
         </main>
       </div>

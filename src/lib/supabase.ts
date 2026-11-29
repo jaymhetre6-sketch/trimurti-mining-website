@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog, ProjectPhoto, ProjectPhotoCategory } from '../types';
-import { INITIAL_PROJECTS, INITIAL_SERVICES, INITIAL_GALLERY, INITIAL_NEWS } from './seedData';
+import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog, ProjectPhoto, ProjectPhotoCategory, CompanyProfile } from '../types';
+import { INITIAL_PROJECTS, INITIAL_SERVICES, INITIAL_GALLERY, INITIAL_NEWS, INITIAL_COMPANY_PROFILE } from './seedData';
 import { optimizeImage } from './imageOptimizer';
 import { isImageFile, isVideoFile, isVideoMedia } from './mediaUtils';
 
@@ -28,6 +28,7 @@ const STORAGE_KEYS = {
   NEWS: 'trimurti_news',
   ENQUIRIES: 'trimurti_enquiries',
   AUDIT: 'trimurti_audit_logs',
+  COMPANY_PROFILE: 'trimurti_company_profile',
   SESSION: 'trimurti_admin_session',
 };
 
@@ -176,6 +177,9 @@ const initLocalStorage = () => {
         created_at: new Date().toISOString(),
       },
     ]);
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.COMPANY_PROFILE)) {
+    saveToStorage(STORAGE_KEYS.COMPANY_PROFILE, INITIAL_COMPANY_PROFILE);
   }
 };
 
@@ -621,6 +625,55 @@ export const fetchAuditLogs = async (): Promise<AuditLog[]> => {
     if (!error && data) return data as AuditLog[];
   }
   return getFromStorage<AuditLog[]>(STORAGE_KEYS.AUDIT, []);
+};
+
+// --- COMPANY PROFILE & LEADERSHIP ---
+export const fetchCompanyProfile = async (): Promise<CompanyProfile> => {
+  if (isLiveSupabase && supabase) {
+    const { data, error } = await supabase
+      .from('company_profile')
+      .select('data')
+      .eq('id', 'main')
+      .single();
+    if (!error && data?.data) {
+      return data.data as CompanyProfile;
+    }
+  }
+  return getFromStorage<CompanyProfile>(STORAGE_KEYS.COMPANY_PROFILE, INITIAL_COMPANY_PROFILE);
+};
+
+export const saveCompanyProfile = async (profile: CompanyProfile): Promise<CompanyProfile> => {
+  const profileToSave: CompanyProfile = {
+    ...profile,
+    directors: [...(profile.directors || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    updated_at: new Date().toISOString(),
+  };
+
+  if (isLiveSupabase && supabase) {
+    const { data, error } = await supabase
+      .from('company_profile')
+      .upsert({
+        id: 'main',
+        data: profileToSave,
+        updated_at: profileToSave.updated_at,
+      })
+      .select('data')
+      .single();
+    if (!error && data?.data) {
+      saveToStorage(STORAGE_KEYS.COMPANY_PROFILE, data.data as CompanyProfile);
+      await logAudit('UPDATE_COMPANY_PROFILE', 'CompanyProfile', 'main', {
+        companyName: profileToSave.companyName,
+      });
+      return data.data as CompanyProfile;
+    }
+    console.warn('Supabase company_profile save failed, persisting locally:', error);
+  }
+
+  saveToStorage(STORAGE_KEYS.COMPANY_PROFILE, profileToSave);
+  await logAudit('UPDATE_COMPANY_PROFILE', 'CompanyProfile', 'main', {
+    companyName: profileToSave.companyName,
+  });
+  return profileToSave;
 };
 
 // --- STORAGE UPLOAD WITH OPTIMIZATION ---

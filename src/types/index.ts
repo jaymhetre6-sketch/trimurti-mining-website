@@ -86,6 +86,51 @@ export interface Enquiry {
   created_at: string;
 }
 
+export interface DirectorProfile {
+  id: string;
+  name: string;
+  designation: string;
+  ownershipPercent: number;
+  photoUrl?: string;
+  bio: string;
+  email?: string;
+  phone?: string;
+  order: number;
+}
+
+export interface CoreValueItem {
+  title: string;
+  description: string;
+}
+
+export interface CompanyDetailsTable {
+  legalName: string;
+  companyType: string;
+  businessSector: string;
+  registeredOfficeAddress: string;
+  cin: string;
+  incorporationDate: string;
+  officialEmail: string;
+  contactNumber: string;
+  website: string;
+}
+
+export interface CompanyProfile {
+  companyName: string;
+  tagline: string;
+  introduction: string;
+  aboutCompany: string;
+  natureOfBusiness: string;
+  miningAndInfraActivities: string;
+  vision: string;
+  mission: string;
+  coreValues: CoreValueItem[];
+  qualityAndSafetyCommitment: string;
+  directors: DirectorProfile[];
+  details: CompanyDetailsTable;
+  updated_at?: string;
+}
+
 export interface AuditLog {
   id: string;
   user_id?: string;

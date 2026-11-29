@@ -93,6 +93,13 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
   created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
 
+-- 8. COMPANY PROFILE & LEADERSHIP TABLE
+CREATE TABLE IF NOT EXISTS public.company_profile (
+  id TEXT PRIMARY KEY DEFAULT 'main',
+  data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
+);
+
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ==============================================================================
@@ -104,6 +111,7 @@ ALTER TABLE public.gallery ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.news ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.enquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.company_profile ENABLE ROW LEVEL SECURITY;
 
 -- PROJECTS
 DROP POLICY IF EXISTS "Public can view published projects" ON public.projects;
@@ -333,4 +341,17 @@ VALUES
 -- ==============================================================================
 ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS photos JSONB DEFAULT '[]';
 ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS media_type TEXT DEFAULT 'image';
+
+-- COMPANY PROFILE POLICIES
+DROP POLICY IF EXISTS "Public can view company profile" ON public.company_profile;
+CREATE POLICY "Public can view company profile"
+  ON public.company_profile FOR SELECT
+  USING (true);
+
+DROP POLICY IF EXISTS "Admins can manage company profile" ON public.company_profile;
+CREATE POLICY "Admins can manage company profile"
+  ON public.company_profile FOR ALL
+  TO authenticated
+  USING (true)
+  WITH CHECK (true);
 

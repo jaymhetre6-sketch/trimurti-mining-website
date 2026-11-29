@@ -1,4 +1,4 @@
-import { Project, Service, GalleryItem, NewsItem } from '../types';
+import { Project, Service, GalleryItem, NewsItem, CompanyProfile } from '../types';
 
 export const INITIAL_SERVICES: Service[] = [
   {
@@ -490,4 +490,76 @@ export const BRAND_INFO = {
       desc: 'Work with discipline, responsiveness, environmental respect and close on-ground coordination.',
     },
   ],
+};
+
+export const INITIAL_COMPANY_PROFILE: CompanyProfile = {
+  companyName: 'TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED',
+  tagline: 'Building Infrastructure. Powering Progress.',
+  introduction:
+    'TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED delivers integrated surface mining operations, heavy earthwork, civil engineering execution, and industrial infrastructure development grounded in disciplined planning and on-site accountability.',
+  aboutCompany:
+    'Built around practical ground-level coordination and dependable heavy machinery mobilization, TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED executes open-cast mining contracts, mass terrain excavation, haul road formation, and civil groundwork with direct managerial oversight.',
+  natureOfBusiness:
+    'Surface Mining Support Services, Infrastructure Development, Civil Construction, Road Formation, Bulk Earthwork & Excavation, and Bulk Material Handling.',
+  miningAndInfraActivities:
+    'Open-cast overburden stripping, strata bench development, controlled drilling and excavation support, bulk cut-and-fill grading, granular sub-base (GSB) and wet mix macadam (WMM) haul road construction, tipper fleet logistics, crusher feed handling, and structural civil groundwork.',
+  vision:
+    'To stand as a dependable, execution-focused mining and infrastructure enterprise recognized for engineering precision, equipment reliability, safe operations, and lasting industrial value.',
+  mission:
+    'To execute complex mining, excavation, and infrastructure projects with disciplined planning, responsible environmental practices, rigorous workplace safety protocols, and transparent client coordination.',
+  coreValues: [
+    {
+      title: 'Zero-Harm Safety Discipline',
+      description: 'Daily site safety briefings, mandatory PPE adherence, slope checks, and controlled site traffic protocols.',
+    },
+    {
+      title: 'Execution-First Accountability',
+      description: 'Direct managerial presence on-site to resolve terrain challenges and maintain consistent operational progress.',
+    },
+    {
+      title: 'Engineering & Quality Precision',
+      description: 'Bench geometry accuracy, compaction standards, and structured work sequencing tailored to site specifications.',
+    },
+    {
+      title: 'Environmental Responsibility',
+      description: 'Continuous dust suppression water sprinkling, regulated overburden management, and drainage preservation.',
+    },
+  ],
+  qualityAndSafetyCommitment:
+    'Quality execution and workplace safety govern every phase of our operations. Field teams follow preventive heavy-plant servicing schedules, daily geotechnical and highwall visual audits, strict personal protective equipment (PPE) compliance, and structured haul-road water sprinkling to protect personnel and surrounding ecosystems.',
+  directors: [
+    {
+      id: 'director-1',
+      name: 'Ayush Ravindra Shinde',
+      designation: 'Director',
+      ownershipPercent: 20,
+      photoUrl: '',
+      bio: 'Director at Trimurti Mining and Infrastructure Private Limited, contributing to corporate governance, operational planning, and coordinated delivery across mining and civil infrastructure projects.',
+      email: '',
+      phone: '',
+      order: 1,
+    },
+    {
+      id: 'director-2',
+      name: 'Gaurav Aabaso Darekar',
+      designation: 'Director',
+      ownershipPercent: 80,
+      photoUrl: '',
+      bio: 'Director at Trimurti Mining and Infrastructure Private Limited, guiding strategic direction, heavy equipment fleet mobilization, field execution standards, and client project partnerships.',
+      email: '',
+      phone: '',
+      order: 2,
+    },
+  ],
+  details: {
+    legalName: 'TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED',
+    companyType: 'Private Limited Company',
+    businessSector: 'Mining, Infrastructure Development, Excavation & Civil Construction',
+    registeredOfficeAddress: '',
+    cin: '',
+    incorporationDate: '',
+    officialEmail: 'trimurtimininginfrastructure@gmail.com',
+    contactNumber: '+91 7028532906',
+    website: 'https://trimurtimininginfrastructure.in',
+  },
 };
