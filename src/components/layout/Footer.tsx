@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
               <span className="font-semibold text-[#FF6B18]">Powering Progress.</span>
             </p>
             <p className="text-sm leading-relaxed text-[#7A838E] max-w-md font-sans">
-              Trimurti Mining and Infrastructure Private Limited provides mining, civil and infrastructure services with a practical, execution-first approach. Built for demanding ground realities across India.
+              <strong>TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED</strong> is a mining and infrastructure development company providing mining services, civil construction, road formation, bulk earthwork, and material handling across Maharashtra and regional industrial corridors.
             </p>
             <div className="flex items-center gap-4 pt-2">
               <a
@@ -83,12 +83,20 @@ export const Footer: React.FC = () => {
               Sectors
             </p>
             <ul className="space-y-2.5 text-xs text-[#7A838E]">
-              <li>Mining Operations</li>
-              <li>Civil Infrastructure</li>
-              <li>Road Construction</li>
-              <li>Earthwork & Grading</li>
-              <li>Material Logistics</li>
-              <li>Quarry Management</li>
+              {[
+                'Mining Operations',
+                'Infrastructure Development',
+                'Civil Construction',
+                'Road Construction',
+                'Earthwork & Excavation',
+                'Material Handling',
+              ].map((sector) => (
+                <li key={sector}>
+                  <Link to="/services" className="hover:text-[#FF6B18] transition-colors">
+                    {sector}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -142,7 +150,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Line */}
         <div className="mt-16 pt-8 border-t border-white/[0.08] flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#7A838E]">
           <div className="flex items-center gap-3">
-            <span>© {currentYear} Trimurti Mining and Infrastructure Private Limited.</span>
+            <span>© {currentYear} TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED.</span>
             <span className="hidden sm:inline">•</span>
             <span className="hidden sm:inline">All rights reserved.</span>
           </div>

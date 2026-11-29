@@ -1,7 +1,8 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ContactSection } from '../components/home/ContactSection';
 import { BRAND_INFO } from '../lib/seedData';
-import { MapPin, Phone, Mail, Clock, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Clock, MessageSquare, ShieldCheck, ArrowUpRight } from 'lucide-react';
 
 export const ContactPage: React.FC = () => {
   return (
@@ -20,8 +21,20 @@ export const ContactPage: React.FC = () => {
             <span className="text-[#FF6B18]">mobilization.</span>
           </h1>
           <p className="text-base sm:text-lg text-[#B9C0C9] font-light leading-relaxed pt-2">
-            Connect with our engineering estimation and site deployment team. We support tender inquiries, commercial quotes and emergency earthmoving assistance.
+            Connect with TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED for open-cast mining services, bulk excavation tenders, road construction quotes, and heavy machinery mobilization.
           </p>
+          <div className="pt-2 flex flex-wrap gap-3">
+            <Link to="/services" className="btn-secondary text-xs py-2.5 px-4">
+              Mining &amp; Infra Services
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#FF6B18]" />
+            </Link>
+            <Link to="/projects" className="btn-secondary text-xs py-2.5 px-4">
+              View Projects
+            </Link>
+            <Link to="/about" className="btn-secondary text-xs py-2.5 px-4">
+              Company &amp; Leadership
+            </Link>
+          </div>
         </div>
       </section>
 

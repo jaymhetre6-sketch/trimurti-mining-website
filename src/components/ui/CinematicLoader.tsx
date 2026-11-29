@@ -7,7 +7,7 @@ interface CinematicLoaderProps {
 }
 
 const HERO_IMAGE_URL =
-  'https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=2400&q=88';
+  'https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1920&q=80';
 
 const DUST_PARTICLES = [
   { left: '12%', top: '76%', size: 2, duration: 5.5, delay: 0.1, color: '#B9C0C9' },
@@ -158,9 +158,9 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
       window.addEventListener('load', onWindowLoad, { once: true });
     }
 
-    const mediaTasks: Array<Promise<void>> = [waitForVisibleDomImages(3500)];
+    const mediaTasks: Array<Promise<void>> = [waitForVisibleDomImages(2500)];
     if (window.location.pathname === '/') {
-      mediaTasks.push(waitForImage(HERO_IMAGE_URL, 3500));
+      mediaTasks.push(waitForImage(HERO_IMAGE_URL, 2500));
     }
     Promise.all(mediaTasks).then(() => {
       mediaDone = true;
@@ -174,7 +174,7 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
       windowLoaded = true;
       mediaDone = true;
       recomputeTarget();
-    }, 5000);
+    }, 3500);
 
     return () => {
       cancelled = true;

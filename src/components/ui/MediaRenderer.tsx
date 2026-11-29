@@ -60,12 +60,12 @@ export const MediaRenderer: React.FC<MediaRendererProps> = ({
       );
     }
 
-    return <img src={src} alt={alt} className={className} />;
+    return <img src={src} alt={alt} decoding="async" className={className} />;
   }
 
   // Thumbnail Mode
   if (kind === 'image') {
-    return <img src={src} alt={alt} loading="lazy" className={className} />;
+    return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} />;
   }
 
   const ytThumb = kind === 'embed' ? getVideoThumbnailUrl(src) : null;
@@ -81,7 +81,7 @@ export const MediaRenderer: React.FC<MediaRendererProps> = ({
           className={className}
         />
       ) : ytThumb ? (
-        <img src={ytThumb} alt={alt} loading="lazy" className={className} />
+        <img src={ytThumb} alt={alt} loading="lazy" decoding="async" className={className} />
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center bg-[#14171D] text-[#7A838E] gap-2">
           <Film className="w-8 h-8 text-[#FF6B18]/70" />

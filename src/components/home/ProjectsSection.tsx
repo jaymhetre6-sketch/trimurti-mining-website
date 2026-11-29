@@ -78,8 +78,9 @@ export const ProjectsSection: React.FC = () => {
                 <div className="relative h-72 sm:h-80 overflow-hidden">
                   <img
                     src={project.cover_url}
-                    alt={project.title}
+                    alt={`${project.title} — ${project.category} project by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED`}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#171A20] via-transparent to-transparent opacity-90" />

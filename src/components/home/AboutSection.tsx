@@ -30,11 +30,11 @@ export const AboutSection: React.FC = () => {
             </h2>
 
             <p className="text-base sm:text-lg text-[#F5F5F2]/90 leading-relaxed font-normal">
-              Trimurti Mining and Infrastructure Private Limited provides mining, civil and infrastructure services with a practical, execution-first approach.
+              <strong>TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED</strong> provides mining services, infrastructure development, civil construction, road formation, bulk earthwork, and material handling with a practical, execution-first approach.
             </p>
 
             <p className="text-sm sm:text-base text-[#7A838E] leading-relaxed">
-              We bring together on-ground coordination, capable resources and a commitment to reliable delivery. Every engagement is approached with careful planning, clear communication and respect for the environment in which we operate.
+              Led by Directors Gaurav Aabaso Darekar and Ayush Ravindra Shinde, we combine on-ground supervision, well-maintained heavy earthmoving equipment, and reliable project coordination. Every engagement follows careful planning, transparent communication, and respect for environmental and safety protocols.
             </p>
 
             {/* Core Values Checklist */}
@@ -55,13 +55,16 @@ export const AboutSection: React.FC = () => {
               ))}
             </div>
 
-            <div className="pt-4 flex items-center gap-4">
+            <div className="pt-4 flex flex-wrap items-center gap-4">
               <Link to="/about" className="btn-primary text-xs">
                 About Our Company
                 <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
               </Link>
               <Link to="/services" className="btn-secondary text-xs">
                 Discover Our Services
+              </Link>
+              <Link to="/projects" className="btn-secondary text-xs">
+                View Projects
               </Link>
             </div>
           </motion.div>
@@ -77,8 +80,9 @@ export const AboutSection: React.FC = () => {
             <div className="relative group overflow-hidden border border-white/10 shadow-2xl">
               <img
                 src="https://images.unsplash.com/photo-1711012604128-8339024a3e12?auto=format&fit=crop&w=1400&q=85"
-                alt="Excavator loading material into a haul truck at a quarry"
+                alt="Hydraulic excavator loading material into a haul tipper for TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED"
                 loading="lazy"
+                decoding="async"
                 className="w-full h-[420px] md:h-[520px] object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-transparent to-transparent opacity-80" />

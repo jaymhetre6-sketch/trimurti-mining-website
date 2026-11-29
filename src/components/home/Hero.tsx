@@ -21,11 +21,12 @@ export const Hero: React.FC = () => {
         transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
         className="absolute inset-0 z-0 overflow-hidden"
       >
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=2400&q=88')`,
-          }}
+        <img
+          src="https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1920&q=80"
+          alt="TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED open-cast mining operations in Maharashtra"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover"
         />
         {/* Layered cinematic gradients */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/70 to-[#111318]/40" />
@@ -56,6 +57,9 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black text-[#F5F5F2] tracking-tight leading-[1.04]"
           >
+            <span className="block text-xs sm:text-sm font-bold tracking-[0.22em] text-[#FF6B18] uppercase mb-3">
+              TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED
+            </span>
             Building <br />
             Infrastructure.{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B18] via-[#FF8A3D] to-[#FFA768]">
@@ -70,7 +74,7 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.35 }}
             className="text-base sm:text-lg md:text-xl text-[#B9C0C9] max-w-2xl font-light leading-relaxed pt-2"
           >
-            Trimurti Mining and Infrastructure is a mining contractor in Maharashtra delivering dependable mining services, infrastructure development, bulk earthwork, and heavy civil execution.
+            Trimurti Mining and Infrastructure is a mining and infrastructure company in Maharashtra delivering mining services, infrastructure development, bulk earthwork, civil construction, and heavy fleet haulage.
           </motion.p>
 
           {/* Call-to-Action Buttons */}

@@ -42,11 +42,22 @@ export const ProjectsPage: React.FC = () => {
             <span className="text-[#FF6B18]">motion.</span>
           </h1>
           <p className="text-base sm:text-lg text-[#B9C0C9] font-light leading-relaxed pt-2">
-            Explore our assignments across open-cast surface mining, heavy earthwork, highway formation and logistics corridors.
+            Explore surface mining overburden excavation, bulk earthwork, highway formation, and pit logistics projects executed by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED.
           </p>
           <p className="text-xs text-[#7A838E] border-l-2 border-[#FF6B18]/50 pl-3">
             Note: Project information is displayed in accordance with client confidentiality agreements. Representative imagery is utilized where client nondisclosure governs.
           </p>
+          <div className="pt-2 flex flex-wrap gap-3">
+            <Link to="/services" className="btn-secondary text-xs py-2.5 px-4">
+              Explore Our Services
+            </Link>
+            <Link to="/about" className="btn-secondary text-xs py-2.5 px-4">
+              About Trimurti
+            </Link>
+            <Link to="/contact" className="btn-primary text-xs py-2.5 px-4">
+              Request Project Quote
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -116,8 +127,9 @@ export const ProjectsPage: React.FC = () => {
                   <div className="relative h-72 overflow-hidden">
                     <img
                       src={project.cover_url}
-                      alt={project.title}
+                      alt={`${project.title} — ${project.category} by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED`}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#171A20] via-transparent to-transparent opacity-90" />

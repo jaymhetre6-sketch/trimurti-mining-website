@@ -82,11 +82,14 @@ export const AboutPage: React.FC = () => {
           <div className="inline-flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B18]" />
             <span className="text-xs font-bold tracking-[0.22em] text-[#FF6B18] uppercase">
-              {profile.companyName}
+              Corporate Profile &amp; Leadership
             </span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-[1.05]">
+            <span className="block text-xs sm:text-sm font-bold tracking-[0.22em] text-[#F5F5F2]/80 uppercase mb-3">
+              {profile.companyName}
+            </span>
             Strength beneath <br />
             <span className="text-[#FF6B18]">every structure.</span>
           </h1>
@@ -509,10 +512,18 @@ export const AboutPage: React.FC = () => {
               Discuss tender requirements, plant mobilization schedules, and project timelines with our operations division.
             </p>
           </div>
-          <Link to="/contact" className="btn-primary text-xs whitespace-nowrap">
-            Initiate Project Discussion
-            <ArrowUpRight className="w-4 h-4 ml-1" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/services" className="btn-secondary text-xs whitespace-nowrap">
+              Explore Services
+            </Link>
+            <Link to="/projects" className="btn-secondary text-xs whitespace-nowrap">
+              View Projects
+            </Link>
+            <Link to="/contact" className="btn-primary text-xs whitespace-nowrap">
+              Initiate Project Discussion
+              <ArrowUpRight className="w-4 h-4 ml-1" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>
