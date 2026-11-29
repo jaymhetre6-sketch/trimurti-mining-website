@@ -1,0 +1,27 @@
+{
+  "name": "TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+  "short_name": "Trimurti Mining",
+  "description": "Building Infrastructure. Powering Progress. Mining services, bulk excavation, civil construction, and infrastructure development.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#FF6B18",
+  "icons": [
+    {
+      "src": "https://trimurtimininginfrastructure.in/favicon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "https://trimurtimininginfrastructure.in/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://trimurtimininginfrastructure.in/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
