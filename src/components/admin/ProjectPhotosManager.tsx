@@ -10,7 +10,13 @@ import {
   createProjectVideoItem,
   uploadMediaFile,
 } from '../../lib/supabase';
-import { isImageFile, isVideoFile, isVideoMedia, detectMediaKind } from '../../lib/mediaUtils';
+import {
+  isImageFile,
+  isVideoFile,
+  isVideoMedia,
+  detectMediaKind,
+  formatMediaCountLabel,
+} from '../../lib/mediaUtils';
 import { MediaRenderer } from '../ui/MediaRenderer';
 import {
   Upload,
@@ -396,7 +402,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                   Project Photos &amp; Videos Manager
                 </span>
                 <span className="px-2 py-0.5 bg-white/[0.06] text-[10px] text-[#B9C0C9] font-mono">
-                  {imageCount} photos{videoCount > 0 ? ` · ${videoCount} videos` : ''}
+                  {formatMediaCountLabel(imageCount, videoCount)}
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-bold text-[#F5F5F2] truncate max-w-lg">
@@ -831,7 +837,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
         {/* Footer info & close */}
         <div className="p-4 bg-[#111318] border-t border-white/10 flex items-center justify-between text-xs text-[#7A838E]">
           <span>
-            {imageCount} photos and {videoCount} videos stored permanently. All changes sync automatically to the public website.
+            {formatMediaCountLabel(imageCount, videoCount)} stored permanently. All changes sync automatically to the public website.
           </span>
           <button type="button" onClick={onClose} className="btn-secondary text-xs py-1.5 px-4">
             Done
@@ -879,6 +885,11 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                   filteredPhotos[previewPhotoIndex].mediaType
                 ) === 'embed'
                   ? 'w-[85vw] max-w-4xl aspect-video border border-white/15 bg-black'
+                  : detectMediaKind(
+                      filteredPhotos[previewPhotoIndex].url,
+                      filteredPhotos[previewPhotoIndex].mediaType
+                    ) === 'video'
+                  ? 'w-[85vw] max-w-4xl max-h-[75vh] object-contain border border-white/15 bg-black'
                   : 'max-h-[75vh] max-w-full object-contain'
               }
             />

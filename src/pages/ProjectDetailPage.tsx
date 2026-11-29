@@ -679,6 +679,8 @@ export const ProjectDetailPage: React.FC = () => {
                 className={
                   detectMediaKind(currentLightboxPhoto.url, currentLightboxPhoto.mediaType) === 'embed'
                     ? 'w-[88vw] max-w-5xl aspect-video border border-white/10 shadow-2xl bg-black'
+                    : detectMediaKind(currentLightboxPhoto.url, currentLightboxPhoto.mediaType) === 'video'
+                    ? 'w-[88vw] max-w-5xl max-h-[72vh] object-contain border border-white/10 shadow-2xl bg-black'
                     : 'max-h-[68vh] sm:max-h-[72vh] max-w-[90vw] object-contain border border-white/10 shadow-2xl'
                 }
               />
