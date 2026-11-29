@@ -145,10 +145,10 @@ export const AboutPage: React.FC = () => {
         {/* Introduction, About, Nature of Business, Mining & Infra Activities */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <motion.article
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 1, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45 }}
             className="p-8 bg-[#171A20] border border-white/10 space-y-3"
           >
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF6B18]">
@@ -159,10 +159,10 @@ export const AboutPage: React.FC = () => {
           </motion.article>
 
           <motion.article
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 1, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, delay: 0.05 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
             className="p-8 bg-[#171A20] border border-white/10 space-y-3"
           >
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF6B18]">
@@ -173,10 +173,10 @@ export const AboutPage: React.FC = () => {
           </motion.article>
 
           <motion.article
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 1, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.1 }}
             className="p-8 bg-[#171A20] border border-white/10 space-y-3"
           >
             <div className="flex items-center gap-2 text-[#FF6B18]">
@@ -190,10 +190,10 @@ export const AboutPage: React.FC = () => {
           </motion.article>
 
           <motion.article
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 1, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.15 }}
             className="p-8 bg-[#171A20] border border-white/10 space-y-3"
           >
             <div className="flex items-center gap-2 text-[#FF6B18]">
@@ -210,10 +210,10 @@ export const AboutPage: React.FC = () => {
         {/* Vision & Mission */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 1, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45 }}
             className="p-8 bg-[#171A20] border-l-4 border-l-[#FF6B18] border-y border-r border-white/10 space-y-3"
           >
             <div className="flex items-center gap-2.5 text-[#FF6B18]">
@@ -226,10 +226,10 @@ export const AboutPage: React.FC = () => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 1, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, delay: 0.08 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
             className="p-8 bg-[#171A20] border-l-4 border-l-[#B9C0C9] border-y border-r border-white/10 space-y-3"
           >
             <div className="flex items-center gap-2.5 text-[#FF6B18]">
@@ -351,10 +351,10 @@ export const AboutPage: React.FC = () => {
             {orderedDirectors.map((director, idx) => (
               <motion.article
                 key={director.id || idx}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 1, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.55, delay: idx * 0.1 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
                 className="bg-[#171A20] border border-white/10 overflow-hidden flex flex-col justify-between hover:border-[#FF6B18]/60 transition-colors"
               >
                 <div>
