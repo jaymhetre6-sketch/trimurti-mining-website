@@ -27,6 +27,7 @@ import {
   Plus,
   AlertCircle,
   CheckCircle2,
+  GripVertical,
 } from 'lucide-react';
 
 interface ProjectPhotosManagerProps {
@@ -68,6 +69,8 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
   const [previewPhotoIndex, setPreviewPhotoIndex] = useState<number | null>(null);
   const [replacingPhotoId, setReplacingPhotoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [draggedPhotoId, setDraggedPhotoId] = useState<string | null>(null);
+  const [dragOverPhotoId, setDragOverPhotoId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
@@ -170,8 +173,9 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
     }, 3000);
   };
 
-  // --- DRAG AND DROP HANDLERS ---
+  // --- DRAG AND DROP UPLOAD HANDLERS ---
   const handleDragOver = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(true);
@@ -184,6 +188,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
   };
 
   const handleDrop = (e: React.DragEvent) => {
+    if (!e.dataTransfer.files || e.dataTransfer.files.length === 0) return;
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
@@ -243,25 +248,74 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
     }
   };
 
-  // --- REORDERING HANDLERS (Move Up / Down) ---
-  const handleMove = async (index: number, direction: 'up' | 'down') => {
-    const newIndex = direction === 'up' ? index - 1 : index + 1;
-    if (newIndex < 0 || newIndex >= filteredPhotos.length) return;
+  const commitFilteredOrder = async (reorderedFiltered: ProjectPhoto[]) => {
+    const sortedMaster = [...photos].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const filteredIds = new Set(filteredPhotos.map((fp) => fp.id));
+    let filteredCursor = 0;
 
-    // Swap in filtered list and update global photos
-    const reorderedFiltered = [...filteredPhotos];
-    const temp = reorderedFiltered[index];
-    reorderedFiltered[index] = reorderedFiltered[newIndex];
-    reorderedFiltered[newIndex] = temp;
-
-    // Merge reordered items back into master photos list preserving others
-    const otherPhotos = photos.filter((p) => !filteredPhotos.some((fp) => fp.id === p.id));
-    const mergedReordered = [...otherPhotos, ...reorderedFiltered];
+    const mergedReordered = sortedMaster.map((item) => {
+      if (filteredIds.has(item.id) && filteredCursor < reorderedFiltered.length) {
+        return reorderedFiltered[filteredCursor++];
+      }
+      return item;
+    });
 
     const updated = await reorderProjectPhotos(project.id, mergedReordered);
     if (updated) {
       onProjectUpdated(updated);
     }
+  };
+
+  // --- REORDERING HANDLERS (Drag & Drop + Move Up / Down) ---
+  const handleMove = async (index: number, direction: 'up' | 'down') => {
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= filteredPhotos.length) return;
+
+    const reorderedFiltered = [...filteredPhotos];
+    const temp = reorderedFiltered[index];
+    reorderedFiltered[index] = reorderedFiltered[newIndex];
+    reorderedFiltered[newIndex] = temp;
+
+    await commitFilteredOrder(reorderedFiltered);
+  };
+
+  const handlePhotoDragStart = (e: React.DragEvent, photoId: string) => {
+    setDraggedPhotoId(photoId);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', photoId);
+  };
+
+  const handlePhotoDragOver = (e: React.DragEvent, targetPhotoId: string) => {
+    if (!draggedPhotoId || draggedPhotoId === targetPhotoId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverPhotoId !== targetPhotoId) {
+      setDragOverPhotoId(targetPhotoId);
+    }
+  };
+
+  const handlePhotoDrop = async (e: React.DragEvent, targetPhotoId: string) => {
+    e.preventDefault();
+    const sourceId = draggedPhotoId || e.dataTransfer.getData('text/plain');
+    setDraggedPhotoId(null);
+    setDragOverPhotoId(null);
+
+    if (!sourceId || sourceId === targetPhotoId) return;
+
+    const fromIdx = filteredPhotos.findIndex((p) => p.id === sourceId);
+    const toIdx = filteredPhotos.findIndex((p) => p.id === targetPhotoId);
+    if (fromIdx === -1 || toIdx === -1) return;
+
+    const reorderedFiltered = [...filteredPhotos];
+    const [moved] = reorderedFiltered.splice(fromIdx, 1);
+    reorderedFiltered.splice(toIdx, 0, moved);
+
+    await commitFilteredOrder(reorderedFiltered);
+  };
+
+  const handlePhotoDragEnd = () => {
+    setDraggedPhotoId(null);
+    setDragOverPhotoId(null);
   };
 
   // --- FULLSCREEN VIEWER NAVIGATION ---
@@ -469,7 +523,18 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                 return (
                   <div
                     key={photo.id}
-                    className="bg-[#111318] border border-white/10 flex flex-col justify-between group overflow-hidden"
+                    draggable={!isEditing}
+                    onDragStart={(e) => handlePhotoDragStart(e, photo.id)}
+                    onDragOver={(e) => handlePhotoDragOver(e, photo.id)}
+                    onDrop={(e) => handlePhotoDrop(e, photo.id)}
+                    onDragEnd={handlePhotoDragEnd}
+                    className={`bg-[#111318] border flex flex-col justify-between group overflow-hidden transition-all ${
+                      dragOverPhotoId === photo.id
+                        ? 'border-[#FF6B18] ring-2 ring-[#FF6B18]/40'
+                        : 'border-white/10'
+                    } ${draggedPhotoId === photo.id ? 'opacity-50' : ''} ${
+                      !isEditing ? 'cursor-grab active:cursor-grabbing' : ''
+                    }`}
                   >
                     {/* Thumbnail & Overlays */}
                     <div className="relative h-44 bg-black overflow-hidden">
@@ -487,9 +552,13 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                         </span>
                       </div>
 
-                      {/* Order Number Badge */}
+                      {/* Order Number Badge & Drag Handle */}
                       <div className="absolute top-2 right-2">
-                        <span className="px-1.5 py-0.5 bg-black/70 text-[9px] font-mono text-white">
+                        <span
+                          className="px-1.5 py-0.5 bg-black/70 text-[9px] font-mono text-white inline-flex items-center gap-1"
+                          title="Drag to reorder photograph"
+                        >
+                          <GripVertical className="w-3 h-3 text-[#FF6B18]" />
                           #{index + 1}
                         </span>
                       </div>
