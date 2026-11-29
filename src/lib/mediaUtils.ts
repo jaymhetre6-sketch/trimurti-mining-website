@@ -132,3 +132,40 @@ export function formatMediaCountLabel(photoCount: number, videoCount: number): s
   const videoPart = `${videoCount} ${videoCount === 1 ? 'Video' : 'Videos'}`;
   return `${photoPart} · ${videoPart}`;
 }
+
+/**
+ * Generates responsive image URLs for Unsplash CDN while returning Supabase Storage or other URLs unchanged.
+ */
+export function getResponsiveImageUrl(url: string, targetWidth = 960): string {
+  if (!url || !url.includes('images.unsplash.com')) return url;
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('w', String(targetWidth));
+    if (!parsed.searchParams.has('auto')) parsed.searchParams.set('auto', 'format');
+    if (!parsed.searchParams.has('fit')) parsed.searchParams.set('fit', 'crop');
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * Converts a browser data: URL into a binary File instance for Supabase Storage migration.
+ */
+export function dataUrlToFile(dataUrl: string, baseName = 'migrated-media'): File | null {
+  try {
+    const [header, base64Data] = dataUrl.split(',');
+    if (!header || !base64Data) return null;
+    const mimeMatch = header.match(/data:([^;]+);base64/i);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const ext = (mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    const binary = atob(base64Data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new File([bytes], `${baseName}.${ext}`, { type: mime });
+  } catch {
+    return null;
+  }
+}

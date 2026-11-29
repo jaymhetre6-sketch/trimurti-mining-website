@@ -33,26 +33,34 @@ function getInitials(name: string): string {
 
 export const AboutPage: React.FC = () => {
   const [profile, setProfile] = useState<CompanyProfile>(INITIAL_COMPANY_PROFILE);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
+    setLoading(true);
     fetchCompanyProfile()
       .then((data) => {
         if (data) setProfile(data);
+        setLoadError(null);
       })
-      .catch((err) => console.warn('Failed to fetch company profile:', err));
+      .catch((err) => {
+        console.warn('Failed to fetch company profile:', err);
+        setLoadError('Unable to reach live directory; displaying baseline verified corporate records.');
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const orderedDirectors = [...(profile.directors || [])].sort(
     (a, b) => (a.order ?? 0) - (b.order ?? 0)
   );
 
-  // Only render Company Details rows whose value has been entered and verified by admin
+  // Present all required corporate metadata rows; unverified fields remain unpopulated ("—")
   const companyDetailRows = [
     { label: 'Legal Company Name', value: profile.details.legalName },
     { label: 'Company Type', value: profile.details.companyType },
     { label: 'Business Sector', value: profile.details.businessSector },
     { label: 'Registered Office Address', value: profile.details.registeredOfficeAddress },
-    { label: 'Corporate Identification Number (CIN)', value: profile.details.cin },
+    { label: 'CIN (Corporate Identification Number)', value: profile.details.cin },
     { label: 'Incorporation Date', value: profile.details.incorporationDate },
     {
       label: 'Official Email',
@@ -72,7 +80,7 @@ export const AboutPage: React.FC = () => {
       href: profile.details.website || undefined,
       external: true,
     },
-  ].filter((row) => row.value && row.value.trim().length > 0);
+  ];
 
   return (
     <div className="pt-32 pb-24 bg-[#111318] text-[#F5F5F2] min-h-screen">
@@ -108,6 +116,17 @@ export const AboutPage: React.FC = () => {
       {/* 1. COMPANY OVERVIEW SECTION                                        */}
       {/* ================================================================== */}
       <section id="company-overview" className="max-w-7xl mx-auto px-6 md:px-10 py-20 space-y-12 border-b border-white/[0.08]">
+        {loading && (
+          <div className="p-3 bg-[#171A20] border border-white/10 text-xs text-[#B9C0C9] flex items-center gap-2">
+            <span className="w-3.5 h-3.5 border-2 border-[#FF6B18] border-t-transparent rounded-full animate-spin" />
+            <span>Synchronizing latest verified corporate records…</span>
+          </div>
+        )}
+        {loadError && (
+          <div className="p-3 bg-amber-950/30 border border-amber-500/30 text-amber-200 text-xs">
+            {loadError}
+          </div>
+        )}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#FF6B18]">
@@ -147,9 +166,9 @@ export const AboutPage: React.FC = () => {
             className="p-8 bg-[#171A20] border border-white/10 space-y-3"
           >
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF6B18]">
-              02 · About the Company
+              02 · Corporate Capability
             </span>
-            <h3 className="text-xl font-bold text-[#F5F5F2]">Enterprise Capability</h3>
+            <h3 className="text-xl font-bold text-[#F5F5F2]">About Our Company</h3>
             <p className="text-sm text-[#B9C0C9] leading-relaxed">{profile.aboutCompany}</p>
           </motion.article>
 
@@ -180,10 +199,10 @@ export const AboutPage: React.FC = () => {
             <div className="flex items-center gap-2 text-[#FF6B18]">
               <Pickaxe className="w-4 h-4" />
               <span className="text-[11px] font-bold uppercase tracking-[0.2em]">
-                04 · Field Scope
+                04 · Mining &amp; Infrastructure Operations
               </span>
             </div>
-            <h3 className="text-xl font-bold text-[#F5F5F2]">Mining and Infrastructure Activities</h3>
+            <h3 className="text-xl font-bold text-[#F5F5F2]">Our Business Activities</h3>
             <p className="text-sm text-[#B9C0C9] leading-relaxed">{profile.miningAndInfraActivities}</p>
           </motion.article>
         </div>
@@ -200,7 +219,7 @@ export const AboutPage: React.FC = () => {
             <div className="flex items-center gap-2.5 text-[#FF6B18]">
               <Compass className="w-5 h-5" />
               <h3 className="text-lg font-bold uppercase tracking-wider text-[#F5F5F2]">
-                Company Vision
+                Vision
               </h3>
             </div>
             <p className="text-sm sm:text-base text-[#B9C0C9] leading-relaxed">{profile.vision}</p>
@@ -216,7 +235,7 @@ export const AboutPage: React.FC = () => {
             <div className="flex items-center gap-2.5 text-[#FF6B18]">
               <Target className="w-5 h-5" />
               <h3 className="text-lg font-bold uppercase tracking-wider text-[#F5F5F2]">
-                Company Mission
+                Mission
               </h3>
             </div>
             <p className="text-sm sm:text-base text-[#B9C0C9] leading-relaxed">{profile.mission}</p>
@@ -252,7 +271,7 @@ export const AboutPage: React.FC = () => {
           </div>
           <div className="space-y-2">
             <h3 className="text-xl font-bold text-[#F5F5F2]">
-              Our Commitment to Quality and Safety
+              Quality &amp; Safety Commitment
             </h3>
             <p className="text-sm text-[#B9C0C9] leading-relaxed">
               {profile.qualityAndSafetyCommitment}
@@ -473,31 +492,40 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="divide-y divide-white/[0.06]">
-              {companyDetailRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="grid grid-cols-1 md:grid-cols-12 px-6 sm:px-8 py-4 gap-2 md:gap-6 items-center hover:bg-white/[0.02] transition-colors"
-                >
-                  <div className="md:col-span-4 text-xs font-bold uppercase tracking-wider text-[#B9C0C9]">
-                    {row.label}
+              {companyDetailRows.map((row) => {
+                const hasValue = Boolean(row.value && row.value.trim().length > 0);
+                return (
+                  <div
+                    key={row.label}
+                    className="grid grid-cols-1 md:grid-cols-12 px-6 sm:px-8 py-4 gap-2 md:gap-6 items-center hover:bg-white/[0.02] transition-colors"
+                  >
+                    <div className="md:col-span-4 text-xs font-bold uppercase tracking-wider text-[#B9C0C9]">
+                      {row.label}
+                    </div>
+                    <div className="md:col-span-8 text-sm font-medium text-[#F5F5F2] break-words">
+                      {hasValue ? (
+                        row.href ? (
+                          <a
+                            href={row.href}
+                            target={row.external ? '_blank' : undefined}
+                            rel={row.external ? 'noreferrer' : undefined}
+                            className="inline-flex items-center gap-1.5 text-[#FF6B18] hover:underline"
+                          >
+                            {row.external && <Globe className="w-3.5 h-3.5 flex-shrink-0" />}
+                            <span>{row.value}</span>
+                          </a>
+                        ) : (
+                          row.value
+                        )
+                      ) : (
+                        <span className="text-xs text-[#7A838E] italic" aria-label="Not yet verified">
+                          —
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div className="md:col-span-8 text-sm font-medium text-[#F5F5F2] break-words">
-                    {row.href ? (
-                      <a
-                        href={row.href}
-                        target={row.external ? '_blank' : undefined}
-                        rel={row.external ? 'noreferrer' : undefined}
-                        className="inline-flex items-center gap-1.5 text-[#FF6B18] hover:underline"
-                      >
-                        {row.external && <Globe className="w-3.5 h-3.5 flex-shrink-0" />}
-                        <span>{row.value}</span>
-                      </a>
-                    ) : (
-                      row.value
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>

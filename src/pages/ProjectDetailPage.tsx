@@ -9,6 +9,7 @@ import {
   isVideoMedia,
   getProjectMediaCounts,
   formatMediaCountLabel,
+  getResponsiveImageUrl,
 } from '../lib/mediaUtils';
 import {
   ArrowLeft,
@@ -555,7 +556,7 @@ export const ProjectDetailPage: React.FC = () => {
                     {/* Media Thumbnail */}
                     <div className="aspect-[4/3] w-full overflow-hidden relative bg-[#111318]">
                       <MediaRenderer
-                        src={photo.url}
+                        src={isVideo ? photo.url : getResponsiveImageUrl(photo.url, 720)}
                         alt={photo.caption || project.title}
                         mediaType={photo.mediaType}
                         mode="thumbnail"

@@ -1,0 +1,104 @@
+{
+  "siteUrl": "https://trimurtimininginfrastructure.in",
+  "siteName": "TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+  "defaultOgImage": "https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1200&q=80",
+  "routes": {
+    "/": {
+      "title": "TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED | Mining & Infrastructure",
+      "description": "TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED is a mining and infrastructure company in Maharashtra delivering mining services, bulk earthwork, excavation, road construction, civil works, and material handling.",
+      "keywords": "TRIMURTI MINING AND INFRASTRUCTURE, TRIMURTI MINING, TRIMURTI INFRASTRUCTURE PRIVATE LIMITED, TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED, Mining and Infrastructure Company in Maharashtra, Mining Services, Infrastructure Development, Mining Contractor, Civil Construction, Earthwork and Excavation, Road Construction, Material Handling",
+      "path": "/",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED open-cast mining operations in Maharashtra",
+      "ssrHeading": "TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED — Building Infrastructure. Powering Progress.",
+      "ssrSummary": "Mining and infrastructure company in Maharashtra delivering surface mining services, infrastructure development, bulk earthwork, excavation, haul road construction, civil engineering, and material handling."
+    },
+    "/about": {
+      "title": "About TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED | Leadership & Corporate Profile",
+      "description": "Corporate profile, vision, mission, quality and zero-harm safety commitments, and board leadership (Gaurav Aabaso Darekar and Ayush Ravindra Shinde) of TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED.",
+      "keywords": "TRIMURTI MINING AND INFRASTRUCTURE, TRIMURTI MINING, About Trimurti Mining, Gaurav Aabaso Darekar, Ayush Ravindra Shinde, Mining and Infrastructure Company in Maharashtra",
+      "path": "/about",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1711012604128-8339024a3e12?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "Corporate overview and board leadership of TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "ssrHeading": "About TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED — Corporate Overview & Leadership",
+      "ssrSummary": "Company overview, business activities, vision, mission, core values, quality and safety commitment, and directors Gaurav Aabaso Darekar (80%) and Ayush Ravindra Shinde (20%)."
+    },
+    "/services": {
+      "title": "Mining Services & Infrastructure Development | TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "description": "Explore open-cast mining services, infrastructure development, civil construction, haul road formation, precision earthwork and excavation, and bulk material handling capabilities.",
+      "keywords": "TRIMURTI MINING, Mining Services, Infrastructure Development, Open-cast Mining Contractor, Haul Road Construction, Bulk Earthmoving, Civil Construction, Material Handling",
+      "path": "/services",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "Mining services, heavy earthwork, and infrastructure capabilities by TRIMURTI MINING",
+      "ssrHeading": "Mining Services & Infrastructure Capabilities — TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "ssrSummary": "Integrated support across surface mining services, infrastructure development, civil construction, road construction, bulk earthwork and excavation, and material handling."
+    },
+    "/projects": {
+      "title": "Mining & Infrastructure Projects | TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "description": "Explore surface mining overburden removal, precision site grading, pit haulage logistics, and heavy access road construction work by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED.",
+      "keywords": "TRIMURTI MINING AND INFRASTRUCTURE Projects, Overburden Removal Projects, Industrial Site Grading, Quarry Logistics, Road Construction Projects",
+      "path": "/projects",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1719411606465-5143b163b608?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "Surface mining and civil infrastructure portfolio of TRIMURTI MINING AND INFRASTRUCTURE",
+      "ssrHeading": "Selected Projects & Operational Assignments — TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "ssrSummary": "Portfolio across surface mining overburden extraction, precision earthwork site grading, 24/7 pit material movement logistics, and heavy industrial haul road formation."
+    },
+    "/gallery": {
+      "title": "Field Gallery & Site Media | TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "description": "Field photographs and site videos of hydraulic excavators, haul tippers, mining strata benches, mass earthmoving, and road compaction by TRIMURTI MINING AND INFRASTRUCTURE.",
+      "keywords": "TRIMURTI MINING Gallery, Mining Machinery Gallery, Heavy Earthmoving Equipment Photos, Site Operations Media",
+      "path": "/gallery",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1719411321415-acfbe793c0aa?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "Heavy equipment and active quarry operations gallery — TRIMURTI MINING",
+      "ssrHeading": "Field Gallery & Site Documentation — TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "ssrSummary": "Visual record of hydraulic excavators, off-highway haul trucks, highwall strata benches, earthmoving operations, and aggregate logistics."
+    },
+    "/news": {
+      "title": "News & Operational Updates | TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "description": "Operational announcements, machinery fleet updates, and zero-harm safety standards from TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED.",
+      "keywords": "TRIMURTI MINING News, Fleet Expansion, Mining Safety Standards, Operational Updates",
+      "path": "/news",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1517089152318-42ec560349c0?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "Corporate disclosures and fleet updates from TRIMURTI MINING AND INFRASTRUCTURE",
+      "ssrHeading": "News & Operational Announcements — TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "ssrSummary": "Latest fleet expansion disclosures, field mobilization updates, and workplace safety standards across Trimurti operations."
+    },
+    "/contact": {
+      "title": "Contact TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED | Project Inquiries",
+      "description": "Contact TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED (+91 70285 32906 / trimurtimininginfrastructure@gmail.com) for mining services, bulk excavation tenders, machinery deployment, and infrastructure quotes.",
+      "keywords": "Contact TRIMURTI MINING AND INFRASTRUCTURE, Request Mining Quote, Mining Contractor Contact Maharashtra, Infrastructure Tender Inquiry",
+      "path": "/contact",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1637669886956-bf0e1cc4f0d3?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "Contact TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED for tender and project enquiries",
+      "ssrHeading": "Contact TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED — Tenders & Project Mobilization",
+      "ssrSummary": "Reach TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED at trimurtimininginfrastructure@gmail.com or +91 70285 32906 for mining and civil infrastructure project quotes."
+    },
+    "/admin": {
+      "title": "Admin Dashboard | TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "description": "Protected administration portal.",
+      "keywords": "Trimurti Administration",
+      "path": "/admin",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "Trimurti Administration Portal",
+      "noIndex": true
+    },
+    "/admin/login": {
+      "title": "Admin Login | TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED",
+      "description": "Protected administrator authentication portal.",
+      "keywords": "Trimurti Administration Login",
+      "path": "/admin/login",
+      "ogType": "website",
+      "image": "https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1200&q=80",
+      "imageAlt": "Trimurti Administration Authentication",
+      "noIndex": true
+    }
+  }
+}

@@ -1,8 +1,25 @@
 {
   "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/*.mjs": {
+      "includeFiles": "{api/_*,scripts/seoHtmlBuilder.mjs}"
+    }
+  },
   "rewrites": [
     {
-      "source": "/((?!sitemap\\.xml$|robots\\.txt$|logo\\.svg$|assets/).*)",
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/projects/:slug",
+      "destination": "/api/project-meta?slug=:slug"
+    },
+    {
+      "source": "/((?!about$|services$|projects$|projects/|gallery$|news$|contact$|sitemap\\.xml$|robots\\.txt$|logo\\.svg$|assets/|api/).*)",
       "destination": "/index.html"
     }
   ],
@@ -47,7 +64,7 @@
         },
         {
           "key": "Cache-Control",
-          "value": "public, max-age=3600"
+          "value": "public, max-age=300"
         }
       ]
     },

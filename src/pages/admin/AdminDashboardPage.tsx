@@ -20,7 +20,8 @@ import {
   deleteEnquiry,
   fetchAuditLogs,
   fetchCompanyProfile,
-  uploadMediaFile,
+  uploadMediaAsset,
+  STORAGE_BUCKETS,
 } from '../../lib/supabase';
 import { Project, Service, GalleryItem, NewsItem, Enquiry, AuditLog, CompanyProfile } from '../../types';
 import { INITIAL_COMPANY_PROFILE } from '../../lib/seedData';
@@ -28,6 +29,7 @@ import { BrandLogo } from '../../components/ui/BrandLogo';
 import { MediaRenderer } from '../../components/ui/MediaRenderer';
 import { ProjectPhotosManager } from '../../components/admin/ProjectPhotosManager';
 import { CompanyProfileEditor } from '../../components/admin/CompanyProfileEditor';
+import { SupabaseMigrationPanel } from '../../components/admin/SupabaseMigrationPanel';
 import {
   isVideoFile,
   isVideoMedia,
@@ -66,7 +68,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<'projects' | 'gallery' | 'services' | 'news' | 'company' | 'enquiries' | 'activity'>('projects');
+  const [activeTab, setActiveTab] = useState<'projects' | 'gallery' | 'services' | 'news' | 'company' | 'enquiries' | 'sync' | 'activity'>('projects');
 
   // Data States
   const [projects, setProjects] = useState<Project[]>([]);
@@ -214,31 +216,54 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleTogglePublishProject = async (p: Project) => {
-    const updatedStatus = p.status === 'published' ? 'draft' : 'published';
-    const updated = await saveProject({ ...p, status: updatedStatus });
-    setProjects((prev) => prev.map((item) => (item.id === p.id ? updated : item)));
-    showNotification('success', `Project status set to ${updatedStatus}.`);
+    setActionLoading(true);
+    try {
+      const updatedStatus = p.status === 'published' ? 'draft' : 'published';
+      const updated = await saveProject({ ...p, status: updatedStatus });
+      setProjects((prev) => prev.map((item) => (item.id === p.id ? updated : item)));
+      showNotification('success', `Project status set to ${updatedStatus}.`);
+    } catch (err) {
+      showNotification('error', err instanceof Error ? err.message : 'Failed to update project status.');
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   // --- FILE UPLOADER HANDLER ---
   const handleFileUpload = async (file: File, target: 'projectCover' | 'projectMedia' | 'gallery' | 'news') => {
     setUploadingFile(true);
     try {
-      const url = await uploadMediaFile(file);
+      const isProjectTarget = target === 'projectCover' || target === 'projectMedia';
+      const uploaded = await uploadMediaAsset(file, {
+        shouldOptimize: true,
+        bucket: isProjectTarget ? STORAGE_BUCKETS.PROJECTS : STORAGE_BUCKETS.SITE,
+        folder: isProjectTarget
+          ? `projects/${editingProject?.id || 'covers'}`
+          : target === 'gallery'
+          ? 'gallery'
+          : 'news',
+      });
+
       if (target === 'projectCover' && editingProject) {
-        setEditingProject({ ...editingProject, cover_url: url });
+        setEditingProject({
+          ...editingProject,
+          cover_url: uploaded.url,
+          cover_storage_path: uploaded.storagePath,
+        });
       } else if (target === 'projectMedia' && editingProject) {
-        setEditingProject({ ...editingProject, media: [...(editingProject.media || []), url] });
+        setEditingProject({ ...editingProject, media: [...(editingProject.media || []), uploaded.url] });
       } else if (target === 'gallery' && editingGallery) {
         setEditingGallery({
           ...editingGallery,
-          image_url: url,
+          image_url: uploaded.url,
+          storage_bucket: uploaded.storageBucket,
+          storage_path: uploaded.storagePath,
           media_type: isVideoFile(file) ? 'video' : 'image',
         });
       } else if (target === 'news' && editingNews) {
-        setEditingNews({ ...editingNews, cover_url: url });
+        setEditingNews({ ...editingNews, cover_url: uploaded.url });
       }
-      showNotification('success', 'File verified and processed successfully.');
+      showNotification('success', 'File uploaded and processed successfully.');
     } catch (err) {
       showNotification('error', err instanceof Error ? err.message : 'File upload failed.');
     } finally {
@@ -260,7 +285,7 @@ export const AdminDashboardPage: React.FC = () => {
       setEditingGallery(null);
       showNotification('success', 'Gallery item saved.');
     } catch (err) {
-      showNotification('error', 'Failed to save gallery item.');
+      showNotification('error', err instanceof Error ? err.message : 'Failed to save gallery item.');
     } finally {
       setActionLoading(false);
     }
@@ -268,9 +293,16 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleDeleteGallery = async (id: string) => {
     if (!window.confirm('Delete this gallery media item?')) return;
-    await deleteGalleryItem(id);
-    setGallery((prev) => prev.filter((g) => g.id !== id));
-    showNotification('success', 'Gallery item removed.');
+    setActionLoading(true);
+    try {
+      await deleteGalleryItem(id);
+      setGallery((prev) => prev.filter((g) => g.id !== id));
+      showNotification('success', 'Gallery item removed.');
+    } catch (err) {
+      showNotification('error', err instanceof Error ? err.message : 'Failed to delete gallery item.');
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   // --- SERVICES ACTIONS ---
@@ -287,7 +319,7 @@ export const AdminDashboardPage: React.FC = () => {
       setEditingService(null);
       showNotification('success', 'Service updated successfully.');
     } catch (err) {
-      showNotification('error', 'Failed to save service.');
+      showNotification('error', err instanceof Error ? err.message : 'Failed to save service.');
     } finally {
       setActionLoading(false);
     }
@@ -307,7 +339,7 @@ export const AdminDashboardPage: React.FC = () => {
       setEditingNews(null);
       showNotification('success', 'News announcement saved.');
     } catch (err) {
-      showNotification('error', 'Failed to save news.');
+      showNotification('error', err instanceof Error ? err.message : 'Failed to save news.');
     } finally {
       setActionLoading(false);
     }
@@ -315,24 +347,39 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleDeleteNews = async (id: string) => {
     if (!window.confirm('Delete this news publication?')) return;
-    await deleteNewsItem(id);
-    setNews((prev) => prev.filter((n) => n.id !== id));
-    showNotification('success', 'News item removed.');
+    setActionLoading(true);
+    try {
+      await deleteNewsItem(id);
+      setNews((prev) => prev.filter((n) => n.id !== id));
+      showNotification('success', 'News item removed.');
+    } catch (err) {
+      showNotification('error', err instanceof Error ? err.message : 'Failed to delete news item.');
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   // --- ENQUIRY ACTIONS ---
   const handleStatusChange = async (id: string, status: Enquiry['status']) => {
-    await updateEnquiryStatus(id, status);
-    setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
-    showNotification('success', `Enquiry marked as ${status}.`);
+    try {
+      await updateEnquiryStatus(id, status);
+      setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
+      showNotification('success', `Enquiry marked as ${status}.`);
+    } catch (err) {
+      showNotification('error', err instanceof Error ? err.message : 'Failed to update enquiry status.');
+    }
   };
 
   const handleDeleteEnquiry = async (id: string) => {
     if (!window.confirm('Delete this client enquiry record?')) return;
-    await deleteEnquiry(id);
-    setEnquiries((prev) => prev.filter((e) => e.id !== id));
-    if (viewingEnquiry?.id === id) setViewingEnquiry(null);
-    showNotification('success', 'Enquiry deleted.');
+    try {
+      await deleteEnquiry(id);
+      setEnquiries((prev) => prev.filter((e) => e.id !== id));
+      if (viewingEnquiry?.id === id) setViewingEnquiry(null);
+      showNotification('success', 'Enquiry deleted.');
+    } catch (err) {
+      showNotification('error', err instanceof Error ? err.message : 'Failed to delete enquiry.');
+    }
   };
 
   if (sessionLoading) {
@@ -398,6 +445,7 @@ export const AdminDashboardPage: React.FC = () => {
             { id: 'news', label: 'News & Updates', icon: Newspaper, count: news.length },
             { id: 'company', label: 'Company & Leadership', icon: Building, count: companyProfile.directors.length },
             { id: 'enquiries', label: 'Client Inquiries', icon: Inbox, count: enquiries.filter((e) => e.status === 'new').length },
+            { id: 'sync', label: 'Database & Sync', icon: Database },
             { id: 'activity', label: 'Audit Trail', icon: Activity, count: auditLogs.length },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -1371,6 +1419,16 @@ export const AdminDashboardPage: React.FC = () => {
                 const logs = await fetchAuditLogs();
                 setAuditLogs(logs);
               }}
+              onNotify={showNotification}
+            />
+          )}
+
+          {/* ============================================================== */}
+          {/* TAB 8: DATABASE & SAFE MIGRATION */}
+          {/* ============================================================== */}
+          {activeTab === 'sync' && (
+            <SupabaseMigrationPanel
+              onMigrationCompleted={loadAllData}
               onNotify={showNotification}
             />
           )}

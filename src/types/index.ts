@@ -5,14 +5,22 @@ export type ProjectPhotoCategory =
   | 'Treatment Process'
   | 'After Work';
 
+export type StorageBucketName = 'project-media' | 'director-photos' | 'site-media' | 'trimurti-media';
+
 export interface ProjectPhoto {
   id: string;
+  project_id?: string;
   url: string;
+  storage_bucket?: StorageBucketName;
+  storage_path?: string;
   mediaType?: 'image' | 'video';
   caption?: string;
   description?: string;
   category: ProjectPhotoCategory;
   order: number;
+  file_size?: number;
+  width?: number;
+  height?: number;
   uploaded_at: string;
 }
 
@@ -28,6 +36,7 @@ export interface Project {
   scope: string[];
   equipment: string[];
   cover_url: string;
+  cover_storage_path?: string;
   media: string[];
   photos?: ProjectPhoto[];
   status: 'published' | 'draft' | 'archived';
@@ -54,9 +63,12 @@ export interface GalleryItem {
   title: string;
   category: string;
   image_url: string;
+  storage_bucket?: StorageBucketName;
+  storage_path?: string;
   media_type?: 'image' | 'video';
   caption?: string;
   is_featured?: boolean;
+  is_published?: boolean;
   order_num?: number;
   created_at?: string;
 }
@@ -92,10 +104,12 @@ export interface DirectorProfile {
   designation: string;
   ownershipPercent: number;
   photoUrl?: string;
+  photoStoragePath?: string;
   bio: string;
   email?: string;
   phone?: string;
   order: number;
+  isPublished?: boolean;
 }
 
 export interface CoreValueItem {
@@ -139,4 +153,30 @@ export interface AuditLog {
   entity_id?: string;
   details?: any;
   created_at: string;
+}
+
+export interface LocalMigrationSummary {
+  hasLocalData: boolean;
+  projectsCount: number;
+  projectImagesCount: number;
+  servicesCount: number;
+  galleryCount: number;
+  newsCount: number;
+  enquiriesCount: number;
+  directorsCount: number;
+  embeddedBase64Count: number;
+}
+
+export interface LocalMigrationResult {
+  insertedProjects: number;
+  insertedProjectImages: number;
+  insertedServices: number;
+  insertedGallery: number;
+  insertedNews: number;
+  insertedEnquiries: number;
+  migratedCompanySettings: boolean;
+  migratedDirectors: number;
+  uploadedLocalMediaFiles: number;
+  skippedExisting: number;
+  errors: string[];
 }

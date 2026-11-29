@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { fetchGallery } from '../lib/supabase';
 import { GalleryItem } from '../types';
 import { MediaRenderer } from '../components/ui/MediaRenderer';
-import { detectMediaKind, isVideoMedia } from '../lib/mediaUtils';
+import { detectMediaKind, isVideoMedia, getResponsiveImageUrl } from '../lib/mediaUtils';
 import { Maximize2, X, Tag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -85,7 +85,7 @@ export const GalleryPage: React.FC = () => {
                 className="group relative h-80 bg-[#171A20] border border-white/10 overflow-hidden cursor-pointer"
               >
                 <MediaRenderer
-                  src={item.image_url}
+                  src={isVideoMedia(item.image_url, item.media_type) ? item.image_url : getResponsiveImageUrl(item.image_url, 800)}
                   alt={item.title}
                   mediaType={item.media_type}
                   mode="thumbnail"

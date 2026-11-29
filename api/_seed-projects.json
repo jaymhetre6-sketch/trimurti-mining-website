@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "mining-operations-strata-bench-development",
+    "title": "Mining Operations & Strata Bench Development",
+    "category": "Mining Services",
+    "location": "Central Mining Belt",
+    "summary": "Large-scale open-cast overburden removal and highwall bench stabilization.",
+    "description": "Comprehensive open-cast surface mining assignment involving topsoil recovery, deep overburden cutting, bench geometry maintenance, and heavy haulage. Executed with strict zero-harm protocols and daily environmental dust mitigation.",
+    "cover_url": "https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1600&q=85",
+    "updated_at": "2026-01-15T10:00:00Z"
+  },
+  {
+    "slug": "precision-earthwork-site-grading",
+    "title": "Precision Earthwork & Site Grading",
+    "category": "Earthwork & Excavation",
+    "location": "Western Industrial Corridor",
+    "summary": "Mass terrain excavation, subgrade leveling, and soil compaction for complex industrial layouts.",
+    "description": "High-volume bulk earthmoving project involving cut-and-fill operations across rolling terrain. Delivered multi-layered soil stabilization, compaction testing to 98% Modified Proctor Density, and stormwater drainage conduits.",
+    "cover_url": "https://images.unsplash.com/photo-1719411606465-5143b163b608?auto=format&fit=crop&w=1400&q=85",
+    "updated_at": "2026-02-02T10:00:00Z"
+  },
+  {
+    "slug": "material-movement-pit-logistics-hub",
+    "title": "Material Movement & Pit Logistics Hub",
+    "category": "Material Handling",
+    "location": "Regional Quarry Complex",
+    "summary": "Round-the-clock aggregate haulage and synchronized primary crusher feeding.",
+    "description": "Fleet coordination program sustaining 24/7 material throughput from quarry face to crushing plant. Optimized turnaround times using real-time dispatching, automated weighbridge integration, and proactive equipment maintenance.",
+    "cover_url": "https://images.unsplash.com/photo-1517089152318-42ec560349c0?auto=format&fit=crop&w=1400&q=85",
+    "updated_at": "2026-02-18T10:00:00Z"
+  },
+  {
+    "slug": "industrial-access-corridor-road-formation",
+    "title": "Industrial Access Corridor & Heavy Haul Road Formation",
+    "category": "Road Construction",
+    "location": "Industrial Gateway Zone",
+    "summary": "Engineered high-tonnage multi-lane access road designed for continuous heavy vehicle traffic.",
+    "description": "Engineering and construction of heavy-duty industrial corridor connecting quarries and processing facilities to the national expressway network. Included deep subgrade excavation, granular sub-base, wet mix macadam, dense bituminous concrete, and reinforced concrete box culverts.",
+    "cover_url": "https://images.unsplash.com/photo-1637669886956-bf0e1cc4f0d3?auto=format&fit=crop&w=1400&q=85",
+    "updated_at": "2026-03-01T10:00:00Z"
+  }
+]

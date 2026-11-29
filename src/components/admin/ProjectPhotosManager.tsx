@@ -8,7 +8,8 @@ import {
   reorderProjectPhotos,
   uploadSingleProjectPhoto,
   createProjectVideoItem,
-  uploadMediaFile,
+  uploadMediaAsset,
+  STORAGE_BUCKETS,
 } from '../../lib/supabase';
 import {
   isImageFile,
@@ -116,7 +117,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
     return photos.filter((p) => p.category === cat).length;
   };
 
-  // --- MULTI-MEDIA UPLOAD HANDLER (Photos & Videos) ---
+  // --- MULTI-MEDIA UPLOAD HANDLER (Concurrent Batch Queue for 10, 50, 100+ Photos & Videos) ---
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
@@ -137,50 +138,65 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
     }));
     setUploadQueue(initialQueue);
 
-    const uploadedPhotos: ProjectPhoto[] = [];
+    const uploadedResults: Array<ProjectPhoto | null> = new Array(fileList.length).fill(null);
+    const CONCURRENCY = 4;
+    let nextIndex = 0;
 
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i];
-      const itemProgressId = initialQueue[i].id;
+    const worker = async () => {
+      while (nextIndex < fileList.length) {
+        const currentIdx = nextIndex++;
+        const file = fileList[currentIdx];
+        const itemProgressId = initialQueue[currentIdx].id;
 
-      try {
-        setUploadQueue((prev) =>
-          prev.map((item) =>
-            item.id === itemProgressId ? { ...item, status: 'uploading', percent: 20 } : item
-          )
-        );
+        try {
+          setUploadQueue((prev) =>
+            prev.map((item) =>
+              item.id === itemProgressId ? { ...item, status: 'uploading', percent: 15 } : item
+            )
+          );
 
-        const photo = await uploadSingleProjectPhoto(
-          file,
-          targetUploadCategory,
-          '',
-          '',
-          (percent) => {
-            setUploadQueue((prev) =>
-              prev.map((item) =>
-                item.id === itemProgressId ? { ...item, percent } : item
-              )
-            );
-          }
-        );
+          const photo = await uploadSingleProjectPhoto(
+            file,
+            targetUploadCategory,
+            '',
+            '',
+            (percent) => {
+              setUploadQueue((prev) =>
+                prev.map((item) =>
+                  item.id === itemProgressId ? { ...item, percent } : item
+                )
+              );
+            },
+            project.id
+          );
 
-        uploadedPhotos.push(photo);
+          uploadedResults[currentIdx] = photo;
 
-        setUploadQueue((prev) =>
-          prev.map((item) =>
-            item.id === itemProgressId ? { ...item, percent: 100, status: 'completed' } : item
-          )
-        );
-      } catch (err) {
-        setUploadQueue((prev) =>
-          prev.map((item) =>
-            item.id === itemProgressId
-              ? { ...item, status: 'error', error: err instanceof Error ? err.message : 'Upload failed' }
-              : item
-          )
-        );
+          setUploadQueue((prev) =>
+            prev.map((item) =>
+              item.id === itemProgressId ? { ...item, percent: 100, status: 'completed' } : item
+            )
+          );
+        } catch (err) {
+          setUploadQueue((prev) =>
+            prev.map((item) =>
+              item.id === itemProgressId
+                ? {
+                    ...item,
+                    status: 'error',
+                    error: err instanceof Error ? err.message : 'Upload failed',
+                  }
+                : item
+            )
+          );
+        }
       }
-    }
+    };
+
+    const poolSize = Math.min(CONCURRENCY, fileList.length);
+    await Promise.all(Array.from({ length: poolSize }, () => worker()));
+
+    const uploadedPhotos = uploadedResults.filter((p): p is ProjectPhoto => p !== null);
 
     if (uploadedPhotos.length > 0) {
       try {
@@ -195,10 +211,9 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
 
     setIsUploading(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
-    // Clear completed queue after 3 seconds
     setTimeout(() => {
       setUploadQueue((prev) => prev.filter((item) => item.status === 'error'));
-    }, 3000);
+    }, 3500);
   };
 
   const handleAddVideoLink = async (e: React.FormEvent) => {
@@ -211,7 +226,8 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
         url,
         targetUploadCategory,
         videoCaptionInput,
-        videoDescInput
+        videoDescInput,
+        project.id
       );
       const updated = await addProjectPhotos(project.id, [videoItem]);
       if (updated) {
@@ -257,23 +273,33 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
   };
 
   const handleSaveEdit = async (photoId: string) => {
-    const updated = await updateProjectPhoto(project.id, photoId, {
-      caption: editCaption,
-      description: editDescription,
-      category: editCategory,
-    });
-    if (updated) {
-      onProjectUpdated(updated);
+    setUploadError(null);
+    try {
+      const updated = await updateProjectPhoto(project.id, photoId, {
+        caption: editCaption,
+        description: editDescription,
+        category: editCategory,
+      });
+      if (updated) {
+        onProjectUpdated(updated);
+      }
+      setEditingPhotoId(null);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Failed to save photo details.');
     }
-    setEditingPhotoId(null);
   };
 
   // --- DELETE HANDLER ---
   const handleDeletePhoto = async (photoId: string) => {
     if (!window.confirm('Delete this photograph from the project?')) return;
-    const updated = await deleteProjectPhoto(project.id, photoId);
-    if (updated) {
-      onProjectUpdated(updated);
+    setUploadError(null);
+    try {
+      const updated = await deleteProjectPhoto(project.id, photoId);
+      if (updated) {
+        onProjectUpdated(updated);
+      }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Failed to delete project photo.');
     }
   };
 
@@ -287,19 +313,24 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
     const file = e.target.files?.[0];
     if (!file || !replacingPhotoId) return;
 
+    setUploadError(null);
     try {
-      const url = await uploadMediaFile(file, true);
+      const uploaded = await uploadMediaAsset(file, {
+        shouldOptimize: true,
+        bucket: STORAGE_BUCKETS.PROJECTS,
+        folder: `projects/${project.id}`,
+      });
       const updated = await replaceProjectPhoto(
         project.id,
         replacingPhotoId,
-        url,
+        uploaded,
         isVideoFile(file) ? 'video' : 'image'
       );
       if (updated) {
         onProjectUpdated(updated);
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Media replacement failed.');
+      setUploadError(err instanceof Error ? err.message : 'Media replacement failed.');
     } finally {
       setReplacingPhotoId(null);
       if (replaceInputRef.current) replaceInputRef.current.value = '';
@@ -307,20 +338,25 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
   };
 
   const commitFilteredOrder = async (reorderedFiltered: ProjectPhoto[]) => {
-    const sortedMaster = [...photos].sort((a, b) => (a.order || 0) - (b.order || 0));
-    const filteredIds = new Set(filteredPhotos.map((fp) => fp.id));
-    let filteredCursor = 0;
+    setUploadError(null);
+    try {
+      const sortedMaster = [...photos].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const filteredIds = new Set(filteredPhotos.map((fp) => fp.id));
+      let filteredCursor = 0;
 
-    const mergedReordered = sortedMaster.map((item) => {
-      if (filteredIds.has(item.id) && filteredCursor < reorderedFiltered.length) {
-        return reorderedFiltered[filteredCursor++];
+      const mergedReordered = sortedMaster.map((item) => {
+        if (filteredIds.has(item.id) && filteredCursor < reorderedFiltered.length) {
+          return reorderedFiltered[filteredCursor++];
+        }
+        return item;
+      });
+
+      const updated = await reorderProjectPhotos(project.id, mergedReordered);
+      if (updated) {
+        onProjectUpdated(updated);
       }
-      return item;
-    });
-
-    const updated = await reorderProjectPhotos(project.id, mergedReordered);
-    if (updated) {
-      onProjectUpdated(updated);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Failed to reorder project photos.');
     }
   };
 
@@ -568,9 +604,8 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
             </div>
           )}
 
-          {/* UPLOAD PROGRESS LIST */}
-          {uploadQueue.length > 0 && (
-            <div className="p-4 bg-[#111318] border border-white/10 space-y-3">
+            {uploadQueue.length > 0 && (
+              <div className="p-4 bg-[#111318] border border-white/10 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-[#F5F5F2]">
                   Uploading {uploadQueue.filter((u) => u.status === 'completed').length} of {uploadQueue.length} files
@@ -600,12 +635,23 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
 
               <div className="max-h-36 overflow-y-auto space-y-1.5 divide-y divide-white/[0.04]">
                 {uploadQueue.map((item) => (
-                  <div key={item.id} className="pt-1.5 flex items-center justify-between text-[11px]">
-                    <span className="text-[#B9C0C9] truncate max-w-xs">{item.name}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-[#7A838E]">{item.status}</span>
-                      <span className="font-mono text-[#FF6B18]">{item.percent}%</span>
+                  <div key={item.id} className="pt-1.5 flex flex-col text-[11px]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#B9C0C9] truncate max-w-xs">{item.name}</span>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-[10px] ${
+                            item.status === 'error' ? 'text-red-400' : 'text-[#7A838E]'
+                          }`}
+                        >
+                          {item.status}
+                        </span>
+                        <span className="font-mono text-[#FF6B18]">{item.percent}%</span>
+                      </div>
                     </div>
+                    {item.error && (
+                      <span className="text-[10px] text-red-400 mt-0.5">{item.error}</span>
+                    )}
                   </div>
                 ))}
               </div>

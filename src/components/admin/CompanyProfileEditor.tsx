@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CompanyDetailsTable, CompanyProfile, CoreValueItem, DirectorProfile } from '../../types';
-import { saveCompanyProfile, uploadMediaFile } from '../../lib/supabase';
+import { deleteStorageObject, saveCompanyProfile, STORAGE_BUCKETS, uploadMediaAsset } from '../../lib/supabase';
 import {
   Building2,
   Users,
@@ -103,8 +103,19 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
   const handleDirectorPhotoUpload = async (directorId: string, file: File) => {
     setUploadingDirectorId(directorId);
     try {
-      const url = await uploadMediaFile(file, true);
-      handleDirectorChange(directorId, { photoUrl: url });
+      const existingDirector = form.directors.find((d) => d.id === directorId);
+      const uploaded = await uploadMediaAsset(file, {
+        shouldOptimize: true,
+        bucket: STORAGE_BUCKETS.DIRECTORS,
+        folder: `directors/${directorId}`,
+      });
+      if (existingDirector?.photoStoragePath) {
+        await deleteStorageObject(STORAGE_BUCKETS.DIRECTORS, existingDirector.photoStoragePath);
+      }
+      handleDirectorChange(directorId, {
+        photoUrl: uploaded.url,
+        photoStoragePath: uploaded.storagePath,
+      });
       onNotify('success', 'Director photograph uploaded. Click Save Changes Permanently to publish.');
     } catch (err) {
       onNotify('error', err instanceof Error ? err.message : 'Director photo upload failed.');
@@ -486,7 +497,12 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                     {director.photoUrl && (
                       <button
                         type="button"
-                        onClick={() => handleDirectorChange(director.id, { photoUrl: '' })}
+                        onClick={async () => {
+                          if (director.photoStoragePath) {
+                            await deleteStorageObject(STORAGE_BUCKETS.DIRECTORS, director.photoStoragePath);
+                          }
+                          handleDirectorChange(director.id, { photoUrl: '', photoStoragePath: '' });
+                        }}
                         className="px-2.5 py-1.5 text-xs text-red-400 border border-red-500/30 hover:bg-red-950/30"
                       >
                         Remove Photo
