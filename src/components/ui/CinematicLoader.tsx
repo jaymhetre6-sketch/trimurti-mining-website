@@ -134,11 +134,29 @@ function waitForVisibleDomImages(timeoutMs = 1200): Promise<void> {
 export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) => {
   const prefersReducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(true);
-  const [displayProgress, setDisplayProgress] = useState(prefersReducedMotion ? 100 : 18);
-  const targetProgressRef = useRef(30);
+  const [logoRevealed, setLogoRevealed] = useState(Boolean(prefersReducedMotion));
+  const [displayProgress, setDisplayProgress] = useState(prefersReducedMotion ? 100 : 12);
+  const logoRevealedRef = useRef(Boolean(prefersReducedMotion));
+  const targetProgressRef = useRef(28);
   const allReadyRef = useRef(false);
 
-  // Track real page, font, logo, and above-the-fold media initialization without blocking interaction
+  // Ensure Stage 2 (company name + orange loading bar) reliably unlocks right after the logo fades in
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      logoRevealedRef.current = true;
+      setLogoRevealed(true);
+      return;
+    }
+
+    const revealFallback = window.setTimeout(() => {
+      logoRevealedRef.current = true;
+      setLogoRevealed(true);
+    }, 450);
+
+    return () => window.clearTimeout(revealFallback);
+  }, [prefersReducedMotion]);
+
+  // Track real page, font, logo asset, and above-the-fold image initialization
   useEffect(() => {
     let cancelled = false;
 
@@ -172,30 +190,34 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
     };
   }, []);
 
-  // Smoothly advance indicator without artificial minimum hold delays
+  // Advance orange indicator smoothly once logo reveal has appeared and readiness completes
   useEffect(() => {
     let rafId = 0;
-    let current = prefersReducedMotion ? 100 : 18;
+    let current = prefersReducedMotion ? 100 : 12;
     let finished = false;
 
     const tick = () => {
       if (finished) return;
 
-      const target = targetProgressRef.current;
+      const stageReady = logoRevealedRef.current;
+      const effectiveTarget = stageReady
+        ? targetProgressRef.current
+        : Math.min(targetProgressRef.current, 45);
+
       if (prefersReducedMotion) {
-        current = allReadyRef.current ? 100 : target;
+        current = allReadyRef.current ? 100 : effectiveTarget;
       } else {
-        const rate = allReadyRef.current ? 0.28 : 0.14;
-        current += (target - current) * rate;
-        if (Math.abs(target - current) < 0.6) {
-          current = target;
+        const rate = allReadyRef.current && stageReady ? 0.24 : 0.14;
+        current += (effectiveTarget - current) * rate;
+        if (Math.abs(effectiveTarget - current) < 0.6) {
+          current = effectiveTarget;
         }
       }
 
       const rounded = Math.min(100, Math.round(current));
       setDisplayProgress(rounded);
 
-      if (rounded >= 100 && allReadyRef.current) {
+      if (rounded >= 100 && allReadyRef.current && stageReady) {
         finished = true;
         markLoaderShown();
         setVisible(false);
@@ -217,44 +239,37 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
     <div
       data-testid="front-loader"
       aria-hidden="true"
-      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none bg-transparent select-none"
+      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none bg-transparent select-none w-[min(92vw,440px)]"
     >
       <AnimatePresence onExitComplete={onComplete}>
         {visible && (
           <motion.div
             key="trimurti-front-loader"
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
-            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            initial={{ opacity: 1 }}
             exit={{
               opacity: 0,
               scale: prefersReducedMotion ? 1 : 0.97,
               transition: {
-                duration: prefersReducedMotion ? 0.08 : 0.25,
+                duration: prefersReducedMotion ? 0.08 : 0.28,
                 ease: [0.16, 1, 0.3, 1],
               },
             }}
-            transition={{ duration: prefersReducedMotion ? 0.08 : 0.2, ease: 'easeOut' }}
-            className="flex flex-col items-center gap-3.5 bg-transparent"
+            className="flex flex-col items-center gap-3.5 bg-transparent text-center"
           >
-            {/* Official supplied TRIMURTI MINING AND INFRASTRUCTURE logo in original proportions */}
+            {/* Stage 1: Reveal official NEW Trimurti logo first with smooth fade-in and subtle scale */}
             <motion.div
-              animate={
-                prefersReducedMotion
-                  ? undefined
-                  : {
-                      scale: [1, 1.02, 1],
-                    }
-              }
-              transition={
-                prefersReducedMotion
-                  ? undefined
-                  : {
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }
-              }
-              className="bg-transparent"
+              data-testid="front-loader-logo"
+              initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{
+                duration: prefersReducedMotion ? 0.08 : 0.34,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              onAnimationComplete={() => {
+                logoRevealedRef.current = true;
+                setLogoRevealed(true);
+              }}
+              className="bg-transparent flex justify-center"
             >
               <img
                 src={trimurtiLoadingLogo}
@@ -262,44 +277,63 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
                 loading="eager"
                 decoding="sync"
                 draggable={false}
-                className="w-[240px] sm:w-[320px] max-w-[82vw] aspect-[1002/262] object-contain drop-shadow-[0_2px_10px_rgba(255,255,255,0.9)] select-none"
+                className="w-[250px] sm:w-[330px] max-w-[82vw] aspect-[1002/262] object-contain drop-shadow-[0_2px_10px_rgba(255,255,255,0.92)] select-none"
               />
             </motion.div>
 
-            {/* Small smooth orange loading animation directly below the logo */}
-            <div className="w-28 sm:w-36 flex flex-col items-center gap-2 bg-transparent">
-              <div className="relative w-full h-[3px] rounded-full bg-[#FF6B18]/20 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#FF6B18] shadow-[0_0_8px_rgba(255,107,24,0.55)] transition-[width] duration-100 ease-out"
-                  style={{ width: `${displayProgress}%` }}
-                />
-                {!prefersReducedMotion && (
-                  <motion.div
-                    className="absolute inset-y-0 w-9 bg-gradient-to-r from-transparent via-white/80 to-transparent"
-                    animate={{ x: [-36, 144] }}
-                    transition={{ duration: 1.05, repeat: Infinity, ease: 'easeInOut' }}
+            {/* Stage 2: Start company name + smooth #FF6B18 orange loading animation after logo appears */}
+            <motion.div
+              data-testid="front-loader-progress"
+              initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+              animate={
+                logoRevealed
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: prefersReducedMotion ? 0 : 6 }
+              }
+              transition={{
+                duration: prefersReducedMotion ? 0.05 : 0.25,
+                ease: 'easeOut',
+              }}
+              className="flex flex-col items-center gap-2.5 bg-transparent"
+            >
+              <p className="text-[10px] sm:text-[11px] font-extrabold tracking-[0.18em] uppercase text-[#171717] drop-shadow-[0_1px_8px_rgba(255,255,255,0.95)] px-2">
+                TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED
+              </p>
+
+              <div className="w-28 sm:w-36 flex flex-col items-center gap-2 bg-transparent">
+                <div className="relative w-full h-[3px] rounded-full bg-[#FF6B18]/20 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#FF6B18] shadow-[0_0_8px_rgba(255,107,24,0.55)] transition-[width] duration-100 ease-out"
+                    style={{ width: `${logoRevealed ? displayProgress : 0}%` }}
                   />
+                  {!prefersReducedMotion && logoRevealed && (
+                    <motion.div
+                      className="absolute inset-y-0 w-9 bg-gradient-to-r from-transparent via-white/80 to-transparent"
+                      animate={{ x: [-36, 144] }}
+                      transition={{ duration: 1.05, repeat: Infinity, ease: 'easeInOut' }}
+                    />
+                  )}
+                </div>
+
+                {!prefersReducedMotion && logoRevealed && (
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    {[0, 1, 2].map((dot) => (
+                      <motion.span
+                        key={dot}
+                        className="w-1.5 h-1.5 rounded-full bg-[#FF6B18]"
+                        animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }}
+                        transition={{
+                          duration: 0.9,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                          delay: dot * 0.18,
+                        }}
+                      />
+                    ))}
+                  </div>
                 )}
               </div>
-
-              {!prefersReducedMotion && (
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  {[0, 1, 2].map((dot) => (
-                    <motion.span
-                      key={dot}
-                      className="w-1.5 h-1.5 rounded-full bg-[#FF6B18]"
-                      animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }}
-                      transition={{
-                        duration: 0.9,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                        delay: dot * 0.18,
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
