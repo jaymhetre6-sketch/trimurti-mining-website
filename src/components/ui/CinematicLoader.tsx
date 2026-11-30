@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { BrandMark } from './BrandLogo';
+import trimurtiLoadingLogo from '../../assets/trimurti-loading-logo.png';
 
 interface CinematicLoaderProps {
   onComplete: () => void;
@@ -9,15 +9,38 @@ interface CinematicLoaderProps {
 const CRAWLER_UA_RE =
   /Googlebot|Google-InspectionTool|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|facebookexternalhit|Twitterbot/i;
 
+const SESSION_LOADER_KEY = 'trimurti_initial_loader_shown';
+
 let initialLoaderShownInMemory = false;
+
+function markLoaderShown(): void {
+  initialLoaderShownInMemory = true;
+  if (typeof window !== 'undefined') {
+    try {
+      window.sessionStorage.setItem(SESSION_LOADER_KEY, '1');
+    } catch {
+      // Ignore storage failures in private browsing modes
+    }
+  }
+}
 
 export function shouldShowInitialLoader(): boolean {
   if (typeof window === 'undefined') return false;
   if (initialLoaderShownInMemory) return false;
   if (window.location.pathname.startsWith('/admin')) return false;
+
+  try {
+    if (window.sessionStorage.getItem(SESSION_LOADER_KEY) === '1') {
+      return false;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+
   if (typeof navigator !== 'undefined' && CRAWLER_UA_RE.test(navigator.userAgent || '')) {
     return false;
   }
+
   return true;
 }
 
@@ -46,6 +69,25 @@ function waitForWindowLoad(timeoutMs = 1200): Promise<void> {
     };
     const timer = window.setTimeout(finish, timeoutMs);
     window.addEventListener('load', finish, { once: true });
+  });
+}
+
+function waitForLogoAsset(timeoutMs = 1000): Promise<void> {
+  if (typeof Image === 'undefined') return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(finish, timeoutMs);
+    const img = new Image();
+    img.onload = finish;
+    img.onerror = finish;
+    img.src = trimurtiLoadingLogo;
+    if (img.complete) finish();
   });
 }
 
@@ -96,7 +138,7 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
   const targetProgressRef = useRef(30);
   const allReadyRef = useRef(false);
 
-  // Track real page, font, and above-the-fold media initialization without blocking interaction
+  // Track real page, font, logo, and above-the-fold media initialization without blocking interaction
   useEffect(() => {
     let cancelled = false;
 
@@ -109,7 +151,7 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
     const hardFailsafe = window.setTimeout(markReady, 1800);
 
     const trackReadiness = async () => {
-      await waitForWindowLoad(1200);
+      await Promise.all([waitForWindowLoad(1200), waitForLogoAsset(900)]);
       if (cancelled) return;
       targetProgressRef.current = Math.max(targetProgressRef.current, 68);
 
@@ -155,7 +197,7 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
 
       if (rounded >= 100 && allReadyRef.current) {
         finished = true;
-        initialLoaderShownInMemory = true;
+        markLoaderShown();
         setVisible(false);
         return;
       }
@@ -192,36 +234,40 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
               },
             }}
             transition={{ duration: prefersReducedMotion ? 0.08 : 0.2, ease: 'easeOut' }}
-            className="flex flex-col items-center gap-3 bg-transparent"
+            className="flex flex-col items-center gap-3.5 bg-transparent"
           >
-            {/* Official TRIMURTI MINING company mark in original 50:46 proportions, zero card/backdrop */}
+            {/* Official supplied TRIMURTI MINING AND INFRASTRUCTURE logo in original proportions */}
             <motion.div
               animate={
                 prefersReducedMotion
                   ? undefined
                   : {
-                      scale: [1, 1.03, 1],
+                      scale: [1, 1.02, 1],
                     }
               }
               transition={
                 prefersReducedMotion
                   ? undefined
                   : {
-                      duration: 1.8,
+                      duration: 2,
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }
               }
               className="bg-transparent"
             >
-              <BrandMark
-                className="w-[58px] sm:w-[66px] aspect-[50/46] drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
-                ridgeClassName="stroke-[#374151]"
+              <img
+                src={trimurtiLoadingLogo}
+                alt="TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED"
+                loading="eager"
+                decoding="sync"
+                draggable={false}
+                className="w-[240px] sm:w-[320px] max-w-[82vw] aspect-[1002/262] object-contain drop-shadow-[0_2px_10px_rgba(255,255,255,0.9)] select-none"
               />
             </motion.div>
 
-            {/* Minimal orange loading indicator directly below the logo */}
-            <div className="w-20 sm:w-24 flex flex-col items-center gap-2 bg-transparent">
+            {/* Small smooth orange loading animation directly below the logo */}
+            <div className="w-28 sm:w-36 flex flex-col items-center gap-2 bg-transparent">
               <div className="relative w-full h-[3px] rounded-full bg-[#FF6B18]/20 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[#FF6B18] shadow-[0_0_8px_rgba(255,107,24,0.55)] transition-[width] duration-100 ease-out"
@@ -229,8 +275,8 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
                 />
                 {!prefersReducedMotion && (
                   <motion.div
-                    className="absolute inset-y-0 w-7 bg-gradient-to-r from-transparent via-white/75 to-transparent"
-                    animate={{ x: [-28, 96] }}
+                    className="absolute inset-y-0 w-9 bg-gradient-to-r from-transparent via-white/80 to-transparent"
+                    animate={{ x: [-36, 144] }}
                     transition={{ duration: 1.05, repeat: Infinity, ease: 'easeInOut' }}
                   />
                 )}
