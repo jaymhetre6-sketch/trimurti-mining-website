@@ -41,7 +41,16 @@ export const AboutPage: React.FC = () => {
     { label: 'Incorporation Date', value: profile.details.incorporationDate },
     { label: 'Official Email', value: profile.details.officialEmail, href: profile.details.officialEmail ? `mailto:${profile.details.officialEmail}` : undefined },
     { label: 'Contact Number', value: profile.details.contactNumber, href: profile.details.contactNumber ? `tel:${profile.details.contactNumber.replace(/\s+/g, '')}` : undefined },
-    { label: 'Website', value: profile.details.website, href: profile.details.website || undefined, external: true },
+    {
+      label: 'Website',
+      value: profile.details.website,
+      href: profile.details.website
+        ? /^https?:\/\//i.test(profile.details.website.trim())
+          ? profile.details.website.trim()
+          : `https://${profile.details.website.trim()}`
+        : undefined,
+      external: true,
+    },
   ];
 
   return (
