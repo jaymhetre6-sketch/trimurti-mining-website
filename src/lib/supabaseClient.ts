@@ -70,6 +70,24 @@ export function assertSupabaseOk(error: { message: string } | null, context: str
   }
 }
 
+export async function withTimeout<T>(
+  promise: PromiseLike<T>,
+  timeoutMs = 8000,
+  context = 'request'
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s (${context}).`));
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([Promise.resolve(promise), timeoutPromise]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export function initLocalStorage(): void {
   const existingProjects = getFromStorage<Project[]>(STORAGE_KEYS.PROJECTS, []);
   if (existingProjects.length === 0) {

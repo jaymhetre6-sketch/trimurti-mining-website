@@ -9,7 +9,15 @@ export const NewsSection: React.FC = () => {
   const [news, setNews] = useState<NewsItem[]>([]);
 
   useEffect(() => {
-    fetchNews(true).then(setNews);
+    let active = true;
+    fetchNews(true)
+      .then((data) => {
+        if (active) setNews(data);
+      })
+      .catch((err) => console.warn('News section load warning:', err));
+    return () => {
+      active = false;
+    };
   }, []);
 
   const formatDate = (dateStr: string) => {
@@ -57,7 +65,7 @@ export const NewsSection: React.FC = () => {
               className="group bg-[#F5F6F8] border border-[#E5E7EB] hover:border-[#FF6B18]/40 transition-all flex flex-col justify-between overflow-hidden"
             >
               {item.cover_url && (
-                <div className="relative h-60 overflow-hidden bg-white border-b border-[#E5E7EB] flex items-center justify-center p-2">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-white border-b border-[#E5E7EB] flex items-center justify-center p-2">
                   <img
                     src={item.cover_url}
                     alt={item.title}

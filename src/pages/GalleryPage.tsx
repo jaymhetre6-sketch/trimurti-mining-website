@@ -13,7 +13,15 @@ export const GalleryPage: React.FC = () => {
   const [activeMedia, setActiveMedia] = useState<GalleryItem | null>(null);
 
   useEffect(() => {
-    fetchGallery().then(setGallery);
+    let active = true;
+    fetchGallery()
+      .then((data) => {
+        if (active) setGallery(data);
+      })
+      .catch((err) => console.warn('Gallery page load warning:', err));
+    return () => {
+      active = false;
+    };
   }, []);
 
   const categories = ['All', 'Mining Operations', 'Material Handling', 'Earthwork & Excavation', 'Road Construction', 'Videos'];

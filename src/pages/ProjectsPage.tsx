@@ -12,7 +12,15 @@ export const ProjectsPage: React.FC = () => {
   const [category, setCategory] = useState('All');
 
   useEffect(() => {
-    fetchProjects(true).then(setProjects);
+    let active = true;
+    fetchProjects(true)
+      .then((data) => {
+        if (active) setProjects(data);
+      })
+      .catch((err) => console.warn('Projects page load warning:', err));
+    return () => {
+      active = false;
+    };
   }, []);
 
   const categories = ['All', 'Mining Services', 'Earthwork & Excavation', 'Material Handling', 'Road Construction'];
@@ -124,7 +132,7 @@ export const ProjectsPage: React.FC = () => {
                   transition={{ duration: 0.5, delay: idx * 0.05 }}
                   className="group bg-white border border-[#E5E7EB] shadow-card overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="relative h-72 overflow-hidden bg-[#F5F6F8] border-b border-[#E5E7EB] flex items-center justify-center p-2">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F5F6F8] border-b border-[#E5E7EB] flex items-center justify-center p-2">
                     <img
                       src={project.cover_url}
                       alt={`${project.title} — ${project.category} by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED`}

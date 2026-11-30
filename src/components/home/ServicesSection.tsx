@@ -9,7 +9,15 @@ export const ServicesSection: React.FC = () => {
   const [services, setServices] = useState<Service[]>([]);
 
   useEffect(() => {
-    fetchServices().then(setServices);
+    let active = true;
+    fetchServices()
+      .then((data) => {
+        if (active) setServices(data);
+      })
+      .catch((err) => console.warn('Services load warning:', err));
+    return () => {
+      active = false;
+    };
   }, []);
 
   const getIcon = (iconName?: string) => {

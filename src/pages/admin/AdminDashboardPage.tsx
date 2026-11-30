@@ -100,20 +100,30 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Verify Session
   useEffect(() => {
-    adminAuth.getSession().then((res) => {
-      if (!res.authenticated) {
-        navigate('/admin/login');
-      } else {
-        setAdminEmail(res.email || 'Admin');
-        setSessionLoading(false);
-        loadAllData();
-      }
-    });
+    let active = true;
+    adminAuth
+      .getSession()
+      .then((res) => {
+        if (!active) return;
+        if (!res.authenticated) {
+          navigate('/admin/login');
+        } else {
+          setAdminEmail(res.email || 'Admin');
+          setSessionLoading(false);
+          loadAllData();
+        }
+      })
+      .catch(() => {
+        if (active) navigate('/admin/login');
+      });
+    return () => {
+      active = false;
+    };
   }, [navigate]);
 
   const loadAllData = async () => {
     try {
-      const [projData, servData, gallData, newsData, enqData, auditData, profileData] = await Promise.all([
+      const results = await Promise.allSettled([
         fetchProjects(false),
         fetchServices(),
         fetchGallery(),
@@ -122,15 +132,26 @@ export const AdminDashboardPage: React.FC = () => {
         fetchAuditLogs(),
         fetchCompanyProfile(),
       ]);
-      setProjects(projData);
-      setServices(servData);
-      setGallery(gallData);
-      setNews(newsData);
-      setEnquiries(enqData);
-      setAuditLogs(auditData);
-      setCompanyProfile(profileData);
+
+      const [projRes, servRes, gallRes, newsRes, enqRes, auditRes, profileRes] = results;
+      if (projRes.status === 'fulfilled') setProjects(projRes.value);
+      if (servRes.status === 'fulfilled') setServices(servRes.value);
+      if (gallRes.status === 'fulfilled') setGallery(gallRes.value);
+      if (newsRes.status === 'fulfilled') setNews(newsRes.value);
+      if (enqRes.status === 'fulfilled') setEnquiries(enqRes.value);
+      if (auditRes.status === 'fulfilled') setAuditLogs(auditRes.value);
+      if (profileRes.status === 'fulfilled') setCompanyProfile(profileRes.value);
+
+      const failedCount = results.filter((r) => r.status === 'rejected').length;
+      if (failedCount > 0) {
+        showNotification(
+          'error',
+          `Loaded admin data with ${failedCount} section warning(s). Check your Supabase permissions or network connection.`
+        );
+      }
     } catch (err) {
       console.error('Data load error:', err);
+      showNotification('error', err instanceof Error ? err.message : 'Failed to load dashboard data.');
     }
   };
 
@@ -693,7 +714,7 @@ export const AdminDashboardPage: React.FC = () => {
                       </div>
 
                       {editingProject.cover_url && (
-                        <div className="w-32 h-24 bg-[#F5F6F8] border border-[#E5E7EB] overflow-hidden mt-2 flex items-center justify-center p-1">
+                        <div className="w-48 aspect-video bg-[#F5F6F8] border border-[#E5E7EB] overflow-hidden mt-2 flex items-center justify-center p-1">
                           <img src={editingProject.cover_url} alt="" className="w-full h-full object-contain" />
                         </div>
                       )}
@@ -808,7 +829,7 @@ export const AdminDashboardPage: React.FC = () => {
                             <img
                               src={project.cover_url}
                               alt=""
-                              className="w-16 h-12 object-contain bg-[#F5F6F8] border border-[#E5E7EB]"
+                              className="w-20 aspect-[4/3] object-contain bg-[#F5F6F8] border border-[#E5E7EB]"
                             />
                           </td>
                           <td className="p-4 font-bold text-[#171717]">
@@ -1006,7 +1027,9 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
 
                     <div className="flex gap-4 pt-4 border-t border-[#E5E7EB]">
-                      <button type="submit" className="btn-primary text-xs">Save to Gallery</button>
+                      <button type="submit" disabled={actionLoading || uploadingFile} className="btn-primary text-xs disabled:opacity-50">
+                        {actionLoading ? 'Saving…' : 'Save to Gallery'}
+                      </button>
                       <button type="button" onClick={() => setEditingGallery(null)} className="btn-secondary text-xs">Cancel</button>
                     </div>
                   </form>
@@ -1097,7 +1120,9 @@ export const AdminDashboardPage: React.FC = () => {
                       />
                     </div>
                     <div className="flex gap-4 pt-4 border-t border-[#E5E7EB]">
-                      <button type="submit" className="btn-primary text-xs">Save Service</button>
+                      <button type="submit" disabled={actionLoading} className="btn-primary text-xs disabled:opacity-50">
+                        {actionLoading ? 'Saving…' : 'Save Service'}
+                      </button>
                       <button type="button" onClick={() => setEditingService(null)} className="btn-secondary text-xs">Cancel</button>
                     </div>
                   </form>
@@ -1200,7 +1225,9 @@ export const AdminDashboardPage: React.FC = () => {
                       />
                     </div>
                     <div className="flex gap-4 pt-4 border-t border-[#E5E7EB]">
-                      <button type="submit" className="btn-primary text-xs">Publish Article</button>
+                      <button type="submit" disabled={actionLoading} className="btn-primary text-xs disabled:opacity-50">
+                        {actionLoading ? 'Publishing…' : 'Publish Article'}
+                      </button>
                       <button type="button" onClick={() => setEditingNews(null)} className="btn-secondary text-xs">Cancel</button>
                     </div>
                   </form>

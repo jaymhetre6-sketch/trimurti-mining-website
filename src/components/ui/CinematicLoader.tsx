@@ -10,22 +10,25 @@ const HERO_IMAGE_URL =
   'https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1920&q=80';
 
 const DUST_PARTICLES = [
-  { left: '12%', top: '76%', size: 2, duration: 5.5, delay: 0.1, color: '#B9C0C9' },
+  { left: '12%', top: '76%', size: 2, duration: 5.5, delay: 0.1, color: '#CBD5E1' },
   { left: '22%', top: '62%', size: 2.5, duration: 6.2, delay: 0.6, color: '#FF6B18' },
-  { left: '31%', top: '82%', size: 1.5, duration: 4.8, delay: 0.3, color: '#B9C0C9' },
-  { left: '42%', top: '72%', size: 2, duration: 5.9, delay: 0.9, color: '#B9C0C9' },
+  { left: '31%', top: '82%', size: 1.5, duration: 4.8, delay: 0.3, color: '#CBD5E1' },
+  { left: '42%', top: '72%', size: 2, duration: 5.9, delay: 0.9, color: '#CBD5E1' },
   { left: '54%', top: '84%', size: 2.5, duration: 6.4, delay: 0.2, color: '#FF6B18' },
-  { left: '66%', top: '68%', size: 2, duration: 5.1, delay: 0.5, color: '#B9C0C9' },
-  { left: '75%', top: '79%', size: 1.5, duration: 5.7, delay: 0.8, color: '#B9C0C9' },
+  { left: '66%', top: '68%', size: 2, duration: 5.1, delay: 0.5, color: '#CBD5E1' },
+  { left: '75%', top: '79%', size: 1.5, duration: 5.7, delay: 0.8, color: '#CBD5E1' },
   { left: '84%', top: '64%', size: 2.5, duration: 6.1, delay: 0.4, color: '#FF6B18' },
-  { left: '18%', top: '36%', size: 1.5, duration: 5.4, delay: 0.7, color: '#B9C0C9' },
-  { left: '62%', top: '28%', size: 2, duration: 6.0, delay: 0.2, color: '#B9C0C9' },
-  { left: '88%', top: '40%', size: 1.5, duration: 5.2, delay: 0.6, color: '#B9C0C9' },
+  { left: '18%', top: '36%', size: 1.5, duration: 5.4, delay: 0.7, color: '#CBD5E1' },
+  { left: '62%', top: '28%', size: 2, duration: 6.0, delay: 0.2, color: '#CBD5E1' },
+  { left: '88%', top: '40%', size: 1.5, duration: 5.2, delay: 0.6, color: '#CBD5E1' },
   { left: '37%', top: '25%', size: 2, duration: 5.8, delay: 0.4, color: '#FF6B18' },
 ];
 
+let initialLoaderShownInMemory = false;
+
 export function shouldShowInitialLoader(): boolean {
   if (typeof window === 'undefined') return false;
+  if (initialLoaderShownInMemory) return false;
   if (window.location.pathname.startsWith('/admin')) return false;
   if (typeof navigator !== 'undefined') {
     const ua = navigator.userAgent || '';
@@ -205,10 +208,8 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
       setDisplayProgress(rounded);
 
       if (rounded >= 100 && allReadyRef.current) {
-        finishTimer = window.setTimeout(
-          () => setVisible(false),
-          prefersReducedMotion ? 40 : 180
-        );
+        initialLoaderShownInMemory = true;
+        setVisible(false);
         return;
       }
 
@@ -240,18 +241,18 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
           exit={{
             opacity: 0,
             transition: {
-              duration: prefersReducedMotion ? 0.15 : 0.55,
+              duration: prefersReducedMotion ? 0.1 : 0.35,
               ease: [0.16, 1, 0.3, 1],
             },
           }}
-          className="fixed inset-0 z-[100] bg-[#111318] text-[#F5F5F2] flex flex-col items-center justify-center px-6 overflow-hidden select-none"
+          className="fixed inset-0 z-[100] bg-white text-[#171717] flex flex-col items-center justify-center px-6 overflow-hidden select-none"
         >
-          {/* Subtle Industrial Background Grid & Radial Ambient Glow */}
+          {/* Subtle Industrial Background Grid & Soft Orange Ambient Glow */}
           <div
-            className="absolute inset-0 bg-grid-pattern opacity-25 pointer-events-none"
+            className="absolute inset-0 bg-grid-pattern opacity-45 pointer-events-none"
             style={{ backgroundSize: '28px 28px' }}
           />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,107,24,0.09)_0%,rgba(17,19,24,0.92)_62%,#111318_100%)] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,107,24,0.06)_0%,rgba(255,255,255,0.92)_62%,#FFFFFF_100%)] pointer-events-none" />
 
           {/* Architectural Strata / Survey Hairline Animation */}
           {!prefersReducedMotion && (
@@ -266,7 +267,7 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
                 initial={{ x: '115%', opacity: 0 }}
                 animate={{ x: '-35%', opacity: [0, 0.3, 0] }}
                 transition={{ duration: 3.1, ease: 'easeInOut', repeat: Infinity, repeatDelay: 0.6 }}
-                className="absolute bottom-1/3 left-0 w-1/3 h-px bg-gradient-to-r from-transparent via-[#B9C0C9]/35 to-transparent"
+                className="absolute bottom-1/3 left-0 w-1/3 h-px bg-gradient-to-r from-transparent via-[#CBD5E1] to-transparent"
               />
 
               {/* Subtle Mineral Dust Motes */}
@@ -277,7 +278,7 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
                   animate={{
                     y: [-6, -34, -56],
                     x: [0, idx % 2 === 0 ? 12 : -10, idx % 2 === 0 ? 18 : -14],
-                    opacity: [0, 0.35, 0],
+                    opacity: [0, 0.45, 0],
                   }}
                   transition={{
                     duration: p.duration,
@@ -302,10 +303,10 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
           <div className="relative z-10 flex flex-col items-center max-w-xl w-full text-center space-y-7">
             {/* Framed Geometric Brand Emblem */}
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.88 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.65, ease: [0.16, 1, 0.3, 1] }}
-              className="relative p-5 sm:p-6 bg-[#171A20]/70 border border-white/[0.08]"
+              transition={{ duration: prefersReducedMotion ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="relative p-5 sm:p-6 bg-[#F5F6F8] border border-[#E5E7EB] shadow-card"
             >
               {/* Subtle Industrial Corner Brackets */}
               <span className="absolute -top-px -left-px w-2.5 h-2.5 border-t-2 border-l-2 border-[#FF6B18]" />
@@ -313,8 +314,8 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
               <span className="absolute -bottom-px -left-px w-2.5 h-2.5 border-b-2 border-l-2 border-[#FF6B18]" />
               <span className="absolute -bottom-px -right-px w-2.5 h-2.5 border-b-2 border-r-2 border-[#FF6B18]" />
 
-              <div className="w-14 h-14 sm:w-16 sm:h-16">
-                <BrandMark ridgeClassName="stroke-[#B9C0C9]" />
+              <div className="w-16 h-[59px] sm:w-20 sm:h-[74px]">
+                <BrandMark ridgeClassName="stroke-[#4B5563]" />
               </div>
             </motion.div>
 
@@ -323,16 +324,16 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: prefersReducedMotion ? 0 : 0.65,
-                delay: prefersReducedMotion ? 0 : 0.12,
+                duration: prefersReducedMotion ? 0 : 0.5,
+                delay: prefersReducedMotion ? 0 : 0.08,
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="space-y-2.5"
             >
-              <p className="text-sm sm:text-base md:text-lg font-extrabold tracking-[0.26em] text-[#F5F5F2] uppercase">
+              <p className="text-sm sm:text-base md:text-lg font-extrabold tracking-[0.26em] text-[#171717] uppercase">
                 TRIMURTI MINING AND INFRASTRUCTURE
               </p>
-              <p className="text-xs sm:text-sm text-[#B9C0C9] font-light italic tracking-wide">
+              <p className="text-xs sm:text-sm text-[#626B75] font-normal italic tracking-wide">
                 &ldquo;Building Infrastructure. Powering Progress.&rdquo;
               </p>
             </motion.div>
@@ -342,19 +343,19 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: prefersReducedMotion ? 0 : 0.55,
-                delay: prefersReducedMotion ? 0 : 0.2,
+                duration: prefersReducedMotion ? 0 : 0.45,
+                delay: prefersReducedMotion ? 0 : 0.14,
               }}
               className="w-64 sm:w-80 md:w-96 space-y-2.5 pt-2"
             >
               <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-[0.18em]">
-                <span className="text-[#7A838E] uppercase">{statusLabel}</span>
+                <span className="text-[#626B75] uppercase font-semibold">{statusLabel}</span>
                 <span className="text-[#FF6B18] font-bold tabular-nums">{displayProgress}%</span>
               </div>
 
-              <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden relative">
+              <div className="h-[4px] w-full bg-[#E5E7EB] overflow-hidden relative">
                 <div
-                  className="h-full bg-gradient-to-r from-[#FF6B18] via-[#FF853D] to-[#FFA768] transition-[width] duration-75 ease-out shadow-[0_0_12px_rgba(255,107,24,0.65)]"
+                  className="h-full bg-gradient-to-r from-[#FF6B18] via-[#FF853D] to-[#FFA768] transition-[width] duration-75 ease-out shadow-[0_0_10px_rgba(255,107,24,0.4)]"
                   style={{ width: `${displayProgress}%` }}
                 />
               </div>

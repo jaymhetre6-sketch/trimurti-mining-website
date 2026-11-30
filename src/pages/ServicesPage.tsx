@@ -9,7 +9,15 @@ export const ServicesPage: React.FC = () => {
   const [services, setServices] = useState<Service[]>([]);
 
   useEffect(() => {
-    fetchServices().then(setServices);
+    let active = true;
+    fetchServices()
+      .then((data) => {
+        if (active) setServices(data);
+      })
+      .catch((err) => console.warn('Services page load warning:', err));
+    return () => {
+      active = false;
+    };
   }, []);
 
   const getIcon = (iconName?: string) => {
@@ -62,7 +70,7 @@ export const ServicesPage: React.FC = () => {
           >
             {/* Visual (5 cols) */}
             <div className={`lg:col-span-5 ${idx % 2 === 1 ? 'lg:order-2' : 'lg:order-1'}`}>
-              <div className="relative group overflow-hidden border border-[#E5E7EB] h-72 sm:h-96 bg-white flex items-center justify-center p-2">
+              <div className="relative group overflow-hidden border border-[#E5E7EB] aspect-[4/3] w-full bg-white flex items-center justify-center p-2">
                 <img
                   src={service.image_url || 'https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?auto=format&fit=crop&w=1400&q=85'}
                   alt={`${service.title} operations by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED`}

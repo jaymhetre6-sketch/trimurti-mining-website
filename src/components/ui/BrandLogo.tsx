@@ -15,7 +15,7 @@ interface BrandMarkProps {
 
 export const BrandMark: React.FC<BrandMarkProps> = ({
   className = 'w-full h-full',
-  ridgeClassName = 'stroke-[#626B75]',
+  ridgeClassName = 'stroke-[#4B5563]',
 }) => (
   <svg viewBox="0 0 50 46" aria-hidden="true" className={`fill-none ${className}`}>
     {/* Outer Triangle Profile in Brand Orange */}
@@ -26,7 +26,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
     {/* Inner Mountain Ridge in Steel Slate */}
     <path
       d="m16 41 9-16 9 16"
-      className={`stroke-[2.5] ${ridgeClassName}`}
+      className={`stroke-[2.75] ${ridgeClassName}`}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -40,15 +40,15 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   showSubtitle = true,
 }) => {
   return (
-    <Link to={isAdmin ? '/admin' : '/'} className={`group flex items-center gap-3 select-none ${className}`}>
-      {/* Geometric Mountain / Mining Peak Icon */}
-      <div className="relative w-8 h-8 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-        <BrandMark ridgeClassName={light ? 'stroke-[#B9C0C9]' : 'stroke-[#626B75]'} />
+    <Link to={isAdmin ? '/admin' : '/'} className={`group flex items-center gap-2.5 sm:gap-3.5 select-none ${className}`}>
+      {/* Geometric Mountain / Mining Peak Icon (50:46 natural ratio preserved) */}
+      <div className="relative w-9 h-[33px] sm:w-10 sm:h-9 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+        <BrandMark ridgeClassName={light ? 'stroke-[#B9C0C9]' : 'stroke-[#4B5563]'} />
       </div>
 
       <div className="flex flex-col leading-none">
         <span
-          className={`font-extrabold text-base tracking-widest uppercase font-sans ${
+          className={`font-extrabold text-sm sm:text-base tracking-widest uppercase font-sans whitespace-nowrap ${
             light ? 'text-[#F5F5F2]' : 'text-[#171717]'
           }`}
         >
@@ -56,7 +56,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         </span>
         {showSubtitle && (
           <span
-            className={`text-[9px] font-semibold tracking-[0.22em] uppercase mt-0.5 group-hover:text-[#FF6B18] transition-colors ${
+            className={`text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.2em] uppercase mt-1 group-hover:text-[#FF6B18] transition-colors whitespace-nowrap ${
               light ? 'text-[#B9C0C9]' : 'text-[#626B75]'
             }`}
           >

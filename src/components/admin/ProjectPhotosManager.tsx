@@ -717,8 +717,8 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                       !isEditing ? 'cursor-grab active:cursor-grabbing' : ''
                     }`}
                   >
-                    {/* Thumbnail & Overlays — full uncropped object-contain */}
-                    <div className="relative h-44 bg-[#F5F6F8] border-b border-[#E5E7EB] overflow-hidden flex items-center justify-center p-1">
+                    {/* Thumbnail & Overlays — Landscape 4:3 full uncropped object-contain */}
+                    <div className="relative aspect-[4/3] w-full bg-[#F5F6F8] border-b border-[#E5E7EB] overflow-hidden flex items-center justify-center p-1">
                       <MediaRenderer
                         src={photo.url}
                         alt={photo.caption || ''}

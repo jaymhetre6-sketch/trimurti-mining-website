@@ -11,7 +11,15 @@ export const ProjectsSection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   useEffect(() => {
-    fetchProjects(true).then(setProjects);
+    let active = true;
+    fetchProjects(true)
+      .then((data) => {
+        if (active) setProjects(data);
+      })
+      .catch((err) => console.warn('Projects section load warning:', err));
+    return () => {
+      active = false;
+    };
   }, []);
 
   const categories = ['All', 'Mining Services', 'Earthwork & Excavation', 'Material Handling', 'Road Construction'];
@@ -74,8 +82,8 @@ export const ProjectsSection: React.FC = () => {
                 transition={{ duration: 0.6, delay: (idx % 2) * 0.1 }}
                 className="group relative bg-white border border-[#E5E7EB] hover:border-[#FF6B18]/40 overflow-hidden flex flex-col shadow-card hover:shadow-elevated transition-all"
               >
-                {/* Project Cover Image */}
-                <div className="relative h-72 sm:h-80 overflow-hidden bg-[#F5F6F8] border-b border-[#E5E7EB] flex items-center justify-center p-2">
+                {/* Project Cover Image — Landscape Only */}
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F5F6F8] border-b border-[#E5E7EB] flex items-center justify-center p-2">
                   <img
                     src={project.cover_url}
                     alt={`${project.title} — ${project.category} project by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED`}

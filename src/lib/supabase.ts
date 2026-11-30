@@ -29,6 +29,7 @@ import {
   STORAGE_BUCKETS,
   STORAGE_KEYS,
   supabase,
+  withTimeout,
 } from './supabaseClient';
 
 export { isLiveSupabase, supabase, STORAGE_BUCKETS };
@@ -242,30 +243,34 @@ export async function logAudit(
 
 export const fetchProjects = async (publicOnly = true): Promise<Project[]> => {
   if (isLiveSupabase && supabase) {
-    let query = supabase
-      .from('projects')
-      .select('*, project_images(*)')
-      .order('order_num', { ascending: true });
+    try {
+      let query = supabase
+        .from('projects')
+        .select('*, project_images(*)')
+        .order('order_num', { ascending: true });
 
-    if (publicOnly) {
-      query = query.eq('status', 'published');
-    }
+      if (publicOnly) {
+        query = query.eq('status', 'published');
+      }
 
-    const { data, error } = await query;
-    if (!error && data) {
-      return data.map(mapSupabaseProject);
-    }
+      const { data, error } = await withTimeout(query, 8000, 'load projects');
+      if (!error && data) {
+        return data.map(mapSupabaseProject);
+      }
 
-    // Fallback query if project_images table hasn't been created yet
-    let legacyQuery = supabase.from('projects').select('*').order('order_num', { ascending: true });
-    if (publicOnly) {
-      legacyQuery = legacyQuery.eq('status', 'published');
+      // Fallback query if project_images table hasn't been created yet
+      let legacyQuery = supabase.from('projects').select('*').order('order_num', { ascending: true });
+      if (publicOnly) {
+        legacyQuery = legacyQuery.eq('status', 'published');
+      }
+      const { data: legacyData, error: legacyErr } = await withTimeout(legacyQuery, 8000, 'load projects');
+      if (!legacyErr && legacyData) {
+        return legacyData as Project[];
+      }
+      console.warn('Supabase projects fetch error, using local fallback:', error?.message);
+    } catch (err) {
+      console.warn('Supabase projects fetch failed or timed out, using local fallback:', err);
     }
-    const { data: legacyData, error: legacyErr } = await legacyQuery;
-    if (!legacyErr && legacyData) {
-      return legacyData as Project[];
-    }
-    console.warn('Supabase projects fetch error, using local fallback:', error?.message);
   }
 
   const local = getFromStorage<Project[]>(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
@@ -274,22 +279,34 @@ export const fetchProjects = async (publicOnly = true): Promise<Project[]> => {
 
 export const fetchProjectBySlug = async (slug: string): Promise<Project | null> => {
   if (isLiveSupabase && supabase) {
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*, project_images(*)')
-      .eq('slug', slug)
-      .maybeSingle();
+    try {
+      const { data, error } = await withTimeout(
+        supabase
+          .from('projects')
+          .select('*, project_images(*)')
+          .eq('slug', slug)
+          .maybeSingle(),
+        8000,
+        'load project details'
+      );
 
-    if (!error && data) {
-      return mapSupabaseProject(data);
+      if (!error && data) {
+        return mapSupabaseProject(data);
+      }
+
+      const { data: legacyData } = await withTimeout(
+        supabase
+          .from('projects')
+          .select('*')
+          .eq('slug', slug)
+          .maybeSingle(),
+        8000,
+        'load project details'
+      );
+      if (legacyData) return legacyData as Project;
+    } catch (err) {
+      console.warn('Supabase project detail fetch failed, checking local fallback:', err);
     }
-
-    const { data: legacyData } = await supabase
-      .from('projects')
-      .select('*')
-      .eq('slug', slug)
-      .maybeSingle();
-    if (legacyData) return legacyData as Project;
   }
 
   const local = getFromStorage<Project[]>(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
@@ -298,22 +315,34 @@ export const fetchProjectBySlug = async (slug: string): Promise<Project | null> 
 
 export const fetchProjectById = async (id: string): Promise<Project | null> => {
   if (isLiveSupabase && supabase) {
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*, project_images(*)')
-      .eq('id', id)
-      .maybeSingle();
+    try {
+      const { data, error } = await withTimeout(
+        supabase
+          .from('projects')
+          .select('*, project_images(*)')
+          .eq('id', id)
+          .maybeSingle(),
+        8000,
+        'load project by id'
+      );
 
-    if (!error && data) {
-      return mapSupabaseProject(data);
+      if (!error && data) {
+        return mapSupabaseProject(data);
+      }
+
+      const { data: legacyData } = await withTimeout(
+        supabase
+          .from('projects')
+          .select('*')
+          .eq('id', id)
+          .maybeSingle(),
+        8000,
+        'load project by id'
+      );
+      if (legacyData) return legacyData as Project;
+    } catch (err) {
+      console.warn('Supabase fetchProjectById failed, checking local fallback:', err);
     }
-
-    const { data: legacyData } = await supabase
-      .from('projects')
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
-    if (legacyData) return legacyData as Project;
   }
 
   const local = getFromStorage<Project[]>(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
@@ -700,11 +729,17 @@ export const reorderProjectPhotos = async (
 
 export const fetchServices = async (): Promise<Service[]> => {
   if (isLiveSupabase && supabase) {
-    const { data, error } = await supabase
-      .from('services')
-      .select('*')
-      .order('order_num', { ascending: true });
-    if (!error && data) return data as Service[];
+    try {
+      const { data, error } = await withTimeout(
+        supabase.from('services').select('*').order('order_num', { ascending: true }),
+        8000,
+        'load services'
+      );
+      if (!error && data) return data as Service[];
+      if (error) console.warn('Supabase services fetch error:', error.message);
+    } catch (err) {
+      console.warn('Supabase services fetch failed, using local fallback:', err);
+    }
   }
   return getFromStorage<Service[]>(STORAGE_KEYS.SERVICES, INITIAL_SERVICES);
 };
@@ -767,11 +802,17 @@ export const deleteService = async (id: string): Promise<void> => {
 
 export const fetchGallery = async (): Promise<GalleryItem[]> => {
   if (isLiveSupabase && supabase) {
-    const { data, error } = await supabase
-      .from('gallery')
-      .select('*')
-      .order('order_num', { ascending: true });
-    if (!error && data) return data as GalleryItem[];
+    try {
+      const { data, error } = await withTimeout(
+        supabase.from('gallery').select('*').order('order_num', { ascending: true }),
+        8000,
+        'load gallery'
+      );
+      if (!error && data) return data as GalleryItem[];
+      if (error) console.warn('Supabase gallery fetch error:', error.message);
+    } catch (err) {
+      console.warn('Supabase gallery fetch failed, using local fallback:', err);
+    }
   }
   return getFromStorage<GalleryItem[]>(STORAGE_KEYS.GALLERY, INITIAL_GALLERY);
 };
@@ -848,12 +889,17 @@ export const deleteGalleryItem = async (id: string): Promise<void> => {
 
 export const fetchNews = async (publicOnly = true): Promise<NewsItem[]> => {
   if (isLiveSupabase && supabase) {
-    let query = supabase.from('news').select('*').order('published_at', { ascending: false });
-    if (publicOnly) {
-      query = query.eq('is_published', true);
+    try {
+      let query = supabase.from('news').select('*').order('published_at', { ascending: false });
+      if (publicOnly) {
+        query = query.eq('is_published', true);
+      }
+      const { data, error } = await withTimeout(query, 8000, 'load news');
+      if (!error && data) return data as NewsItem[];
+      if (error) console.warn('Supabase news fetch error:', error.message);
+    } catch (err) {
+      console.warn('Supabase news fetch failed, using local fallback:', err);
     }
-    const { data, error } = await query;
-    if (!error && data) return data as NewsItem[];
   }
   const local = getFromStorage<NewsItem[]>(STORAGE_KEYS.NEWS, INITIAL_NEWS);
   return publicOnly ? local.filter((n) => n.is_published) : local;
@@ -926,7 +972,11 @@ export const submitEnquiry = async (
   };
 
   if (isLiveSupabase && supabase) {
-    const { error } = await supabase.from('contact_enquiries').insert([newEnquiry]);
+    const { error } = await withTimeout(
+      supabase.from('contact_enquiries').insert([newEnquiry]),
+      10000,
+      'submit enquiry'
+    );
     assertSupabaseOk(error, 'submit enquiry');
     return true;
   }
@@ -1008,17 +1058,26 @@ export const fetchAuditLogs = async (): Promise<AuditLog[]> => {
 
 export const fetchCompanyProfile = async (): Promise<CompanyProfile> => {
   if (isLiveSupabase && supabase) {
-    const [{ data: settingsData, error: settingsErr }, { data: directorsData, error: dirErr }] =
-      await Promise.all([
-        supabase.from('company_settings').select('*').eq('id', 'main').maybeSingle(),
-        supabase.from('directors').select('*').order('order_num', { ascending: true }),
-      ]);
+    try {
+      const [{ data: settingsData, error: settingsErr }, { data: directorsData, error: dirErr }] =
+        await withTimeout(
+          Promise.all([
+            supabase.from('company_settings').select('*').eq('id', 'main').maybeSingle(),
+            supabase.from('directors').select('*').order('order_num', { ascending: true }),
+          ]),
+          8000,
+          'load company profile'
+        );
 
-    if (!settingsErr && settingsData) {
-      return mapCompanyRowsToProfile(
-        settingsData as RawCompanySettingsRow,
-        (!dirErr && Array.isArray(directorsData) ? directorsData : []) as RawDirectorRow[]
-      );
+      if (!settingsErr && settingsData) {
+        return mapCompanyRowsToProfile(
+          settingsData as RawCompanySettingsRow,
+          (!dirErr && Array.isArray(directorsData) ? directorsData : []) as RawDirectorRow[]
+        );
+      }
+      if (settingsErr) console.warn('Supabase company profile fetch error:', settingsErr.message);
+    } catch (err) {
+      console.warn('Supabase company profile fetch failed, using baseline profile:', err);
     }
   }
   return getFromStorage<CompanyProfile>(STORAGE_KEYS.COMPANY_PROFILE, INITIAL_COMPANY_PROFILE);
@@ -1187,9 +1246,14 @@ export const uploadMediaAsset = async (
 
   if (isLiveSupabase && supabase) {
     onProgress?.(70);
-    const { error: uploadError } = await supabase.storage
-      .from(bucket)
-      .upload(storagePath, fileToUpload, { cacheControl: '31536000', upsert: false });
+    const uploadTimeoutMs = isVid ? 60000 : 25000;
+    const { error: uploadError } = await withTimeout(
+      supabase.storage
+        .from(bucket)
+        .upload(storagePath, fileToUpload, { cacheControl: '31536000', upsert: false }),
+      uploadTimeoutMs,
+      `storage upload (${bucket})`
+    );
 
     assertSupabaseOk(uploadError, `storage upload (${bucket})`);
 
@@ -1359,25 +1423,40 @@ async function verifyLiveAdminAccess(userId: string, email?: string): Promise<bo
 export const adminAuth = {
   async signIn(email: string, pass: string): Promise<{ success: boolean; error?: string }> {
     if (isLiveSupabase && supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: pass,
-      });
-      if (error) {
-        return { success: false, error: error.message };
-      }
-      if (data.user) {
-        const isAuthorized = await verifyLiveAdminAccess(data.user.id, data.user.email);
-        if (!isAuthorized) {
-          await supabase.auth.signOut();
-          return {
-            success: false,
-            error:
-              'Your account is signed in to Auth but not listed in public.admin_users. Add this email to admin_users in Supabase SQL Editor.',
-          };
+      try {
+        const { data, error } = await withTimeout(
+          supabase.auth.signInWithPassword({
+            email: email.trim(),
+            password: pass,
+          }),
+          10000,
+          'sign in'
+        );
+        if (error) {
+          return { success: false, error: error.message };
         }
+        if (data.user) {
+          const isAuthorized = await withTimeout(
+            verifyLiveAdminAccess(data.user.id, data.user.email),
+            8000,
+            'verify admin role'
+          );
+          if (!isAuthorized) {
+            await supabase.auth.signOut();
+            return {
+              success: false,
+              error:
+                'Your account is signed in to Auth but not listed in public.admin_users. Add this email to admin_users in Supabase SQL Editor.',
+            };
+          }
+        }
+        return { success: true };
+      } catch (err) {
+        return {
+          success: false,
+          error: err instanceof Error ? err.message : 'Authentication request failed or timed out.',
+        };
       }
-      return { success: true };
     }
 
     // Local Demo / Offline admin credentials (when VITE_SUPABASE_URL is not configured)
@@ -1402,24 +1481,33 @@ export const adminAuth = {
 
   async signOut(): Promise<void> {
     if (isLiveSupabase && supabase) {
-      await supabase.auth.signOut();
+      try {
+        await withTimeout(supabase.auth.signOut(), 6000, 'sign out');
+      } catch (err) {
+        console.warn('Supabase signOut warning:', err);
+      }
     }
     localStorage.removeItem(STORAGE_KEYS.SESSION);
   },
 
   async getSession(): Promise<{ authenticated: boolean; email?: string }> {
     if (isLiveSupabase && supabase) {
-      const { data } = await supabase.auth.getSession();
-      if (data?.session?.user) {
-        const isAuthorized = await verifyLiveAdminAccess(
-          data.session.user.id,
-          data.session.user.email
-        );
-        if (!isAuthorized) {
-          await supabase.auth.signOut();
-          return { authenticated: false };
+      try {
+        const { data } = await withTimeout(supabase.auth.getSession(), 8000, 'verify session');
+        if (data?.session?.user) {
+          const isAuthorized = await withTimeout(
+            verifyLiveAdminAccess(data.session.user.id, data.session.user.email),
+            8000,
+            'verify admin role'
+          );
+          if (!isAuthorized) {
+            await supabase.auth.signOut();
+            return { authenticated: false };
+          }
+          return { authenticated: true, email: data.session.user.email };
         }
-        return { authenticated: true, email: data.session.user.email };
+      } catch (err) {
+        console.warn('Admin session check error:', err);
       }
       return { authenticated: false };
     }

@@ -49,17 +49,30 @@ export const ProjectDetailPage: React.FC = () => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
+    let active = true;
     if (slug) {
       setLoading(true);
       fetchProjectBySlug(slug)
         .then((p) => {
+          if (!active) return;
           setProject(p);
           if (p && p.cover_url) {
             setSelectedPhoto(p.cover_url);
           }
         })
-        .finally(() => setLoading(false));
+        .catch((err) => {
+          console.warn('Failed to load project profile:', err);
+          if (active) setProject(null);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    } else {
+      setLoading(false);
     }
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
   // Consolidate project photos with fallback to cover_url and media
@@ -289,7 +302,7 @@ export const ProjectDetailPage: React.FC = () => {
 
             return (
               <div className="bg-white border border-[#E5E7EB] shadow-card overflow-hidden">
-                <div className="relative h-[340px] sm:h-[520px] bg-[#F5F6F8] flex items-center justify-center p-2 sm:p-4 overflow-hidden group">
+                <div className="relative aspect-[16/9] max-h-[540px] w-full bg-[#F5F6F8] flex items-center justify-center p-2 sm:p-4 overflow-hidden group">
                   <MediaRenderer
                     src={heroUrl}
                     alt={activeHeroItem?.caption || project.title}
@@ -327,14 +340,14 @@ export const ProjectDetailPage: React.FC = () => {
             );
           })()}
 
-          {/* Reel Thumbnails if multiple */}
+          {/* Reel Thumbnails if multiple — Landscape 4:3 */}
           {allProjectPhotos.length > 1 && (
             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
               {allProjectPhotos.slice(0, 10).map((photo, i) => (
                 <button
                   key={photo.id || i}
                   onClick={() => setSelectedPhoto(photo.url)}
-                  className={`relative w-24 h-16 flex-shrink-0 border-2 overflow-hidden transition-all bg-[#F5F6F8] flex items-center justify-center p-0.5 ${
+                  className={`relative w-28 aspect-[4/3] flex-shrink-0 border-2 overflow-hidden transition-all bg-[#F5F6F8] flex items-center justify-center p-0.5 ${
                     (selectedPhoto || project.cover_url) === photo.url
                       ? 'border-[#FF6B18]'
                       : 'border-[#E5E7EB] opacity-75 hover:opacity-100'
@@ -353,7 +366,7 @@ export const ProjectDetailPage: React.FC = () => {
               {allProjectPhotos.length > 10 && (
                 <a
                   href="#project-gallery"
-                  className="w-24 h-16 flex-shrink-0 border border-[#E5E7EB] bg-[#F5F6F8] flex flex-col items-center justify-center text-[10px] text-[#626B75] hover:text-[#FF6B18] transition-colors"
+                  className="w-28 aspect-[4/3] flex-shrink-0 border border-[#E5E7EB] bg-[#F5F6F8] flex flex-col items-center justify-center text-[10px] text-[#626B75] hover:text-[#FF6B18] transition-colors"
                 >
                   <span>+{allProjectPhotos.length - 10}</span>
                   <span className="uppercase text-[9px]">View All</span>
