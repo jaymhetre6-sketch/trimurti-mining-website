@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import trimurtiLogo from '../../assets/trimurti-loading-logo.png';
 
 interface BrandLogoProps {
   light?: boolean;
   isAdmin?: boolean;
+  size?: 'nav' | 'footer' | 'admin';
   className?: string;
   showSubtitle?: boolean;
 }
@@ -18,12 +20,10 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   ridgeClassName = 'stroke-[#4B5563]',
 }) => (
   <svg viewBox="0 0 50 46" aria-hidden="true" className={`fill-none ${className}`}>
-    {/* Outer Triangle Profile in Brand Orange */}
     <path
       d="M3 41 25 3l22 38H34l-9-16-9 16H3Z"
       className="fill-[#FF6B18] transition-colors duration-300 group-hover:fill-[#FF8238]"
     />
-    {/* Inner Mountain Ridge in Steel Slate */}
     <path
       d="m16 41 9-16 9 16"
       className={`stroke-[2.75] ${ridgeClassName}`}
@@ -34,36 +34,41 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
 );
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
-  light = false,
   isAdmin = false,
+  size,
   className = '',
-  showSubtitle = true,
 }) => {
-  return (
-    <Link to={isAdmin ? '/admin' : '/'} className={`group flex items-center gap-2.5 sm:gap-3.5 select-none ${className}`}>
-      {/* Geometric Mountain / Mining Peak Icon (50:46 natural ratio preserved) */}
-      <div className="relative w-9 h-[33px] sm:w-10 sm:h-9 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-        <BrandMark ridgeClassName={light ? 'stroke-[#B9C0C9]' : 'stroke-[#4B5563]'} />
-      </div>
+  const effectiveSize = size ?? (isAdmin ? 'admin' : 'nav');
+  const sizeClass =
+    effectiveSize === 'footer'
+      ? 'h-12 sm:h-14 max-w-[230px] sm:max-w-[260px]'
+      : effectiveSize === 'admin'
+        ? 'h-9 sm:h-10 max-w-[165px] sm:max-w-[190px]'
+        : 'h-9 sm:h-10 xl:h-11 max-w-[155px] sm:max-w-[185px] xl:max-w-[205px]';
 
-      <div className="flex flex-col leading-none">
-        <span
-          className={`font-extrabold text-sm sm:text-base tracking-widest uppercase font-sans whitespace-nowrap ${
-            light ? 'text-[#F5F5F2]' : 'text-[#171717]'
-          }`}
-        >
-          TRIMURTI
+  return (
+    <Link
+      to={isAdmin ? '/admin' : '/'}
+      className={`group inline-flex items-center gap-2.5 select-none flex-shrink-0 ${className}`}
+      aria-label={
+        isAdmin
+          ? 'TRIMURTI MINING AND INFRASTRUCTURE Admin Portal'
+          : 'TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED'
+      }
+    >
+      <img
+        src={trimurtiLogo}
+        alt="TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED"
+        loading="eager"
+        decoding="async"
+        draggable={false}
+        className={`${sizeClass} aspect-[1002/262] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]`}
+      />
+      {isAdmin && (
+        <span className="px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] uppercase bg-[#FF6B18]/10 text-[#FF6B18] border border-[#FF6B18]/30 whitespace-nowrap">
+          Admin
         </span>
-        {showSubtitle && (
-          <span
-            className={`text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.2em] uppercase mt-1 group-hover:text-[#FF6B18] transition-colors whitespace-nowrap ${
-              light ? 'text-[#B9C0C9]' : 'text-[#626B75]'
-            }`}
-          >
-            {isAdmin ? 'ADMINISTRATION' : 'MINING & INFRASTRUCTURE'}
-          </span>
-        )}
-      </div>
+      )}
     </Link>
   );
 };

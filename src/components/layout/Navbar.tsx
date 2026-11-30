@@ -51,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
 
           {/* Desktop Navigation Links */}
           {!isAdmin && (
-            <nav className="hidden lg:flex items-center gap-7">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
               {navLinks.map((item) => {
                 const isActive = location.pathname === item.path;
                 return (

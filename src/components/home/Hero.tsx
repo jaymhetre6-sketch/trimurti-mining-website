@@ -14,25 +14,29 @@ export const Hero: React.FC = () => {
 
   return (
     <section className="relative min-h-screen flex flex-col justify-between pt-32 pb-12 px-6 md:px-10 overflow-hidden bg-white text-[#171717] border-b border-[#E5E7EB]">
-      {/* Decorative Background Image with Light Corporate Gradient Overlay */}
+      {/* Original Industrial Background Image with Subtle Readability Gradient */}
       <motion.div
-        initial={{ scale: 1.06, opacity: 0 }}
+        initial={{ scale: 1.04, opacity: 1 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-0 z-0 overflow-hidden"
+        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute inset-0 z-0 overflow-hidden bg-[#F5F6F8] bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage:
+            "url('https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1920&q=80')",
+        }}
       >
         <img
           src="https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=1920&q=80"
           alt="TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED open-cast mining operations in Maharashtra"
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-cover opacity-55 md:opacity-75"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-100"
         />
-        {/* Clean light corporate veils for AAA text contrast on white */}
-        <div className="absolute inset-0 bg-white/75 md:bg-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-white/40" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/85 via-transparent to-white" />
-        <div className="absolute inset-0 bg-grid-pattern opacity-40" />
+        {/* Balanced readability gradients that keep the mining & machinery imagery clearly visible */}
+        <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/45 to-white/80 md:hidden" />
+        <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-white/90 via-white/60 to-white/15" />
+        <div className="hidden md:block absolute inset-0 bg-gradient-to-b from-white/50 via-transparent to-white/75" />
+        <div className="absolute inset-0 bg-grid-pattern opacity-25" />
       </motion.div>
 
       {/* Main Hero Content */}
@@ -73,7 +77,7 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.35 }}
-            className="text-base sm:text-lg md:text-xl text-[#626B75] max-w-2xl font-normal leading-relaxed pt-2"
+            className="text-base sm:text-lg md:text-xl text-[#374151] max-w-2xl font-medium leading-relaxed pt-2"
           >
             Trimurti Mining and Infrastructure is a mining and infrastructure company in Maharashtra delivering mining services, infrastructure development, bulk earthwork, civil construction, and heavy fleet haulage.
           </motion.p>

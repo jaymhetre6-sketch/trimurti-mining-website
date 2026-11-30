@@ -159,7 +159,7 @@ export function injectSeoIntoHtml(baseHtml, meta, options = {}) {
     const heading = escapeHtml(meta.ssrHeading || meta.title || SITE_NAME);
     const summary = escapeHtml(meta.ssrSummary || meta.description || '');
     const ssrFallback =
-      `<div id="root"><main class="sr-only" data-ssr-seo="true">` +
+      `<div id="root"><main class="sr-only" data-ssr-seo="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">` +
       `<h1>${heading}</h1><p>${summary}</p>` +
       `<nav aria-label="Primary">` +
       `<a href="/">Home</a> <a href="/about">About</a> <a href="/services">Services</a> ` +
