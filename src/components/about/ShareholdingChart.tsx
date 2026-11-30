@@ -7,7 +7,7 @@ interface ShareholdingChartProps {
   directors: DirectorProfile[];
 }
 
-const SLICE_COLORS = ['#FF6B18', '#B9C0C9', '#64748B', '#F59E0B', '#94A3B8'];
+const SLICE_COLORS = ['#FF6B18', '#334155', '#626B75', '#F59E0B', '#94A3B8'];
 
 /**
  * Interactive SVG circular donut chart and horizontal percentage bars displaying director equity distribution.
@@ -40,18 +40,18 @@ export const ShareholdingChart: React.FC<ShareholdingChartProps> = ({ directors 
   });
 
   return (
-    <div className="p-8 sm:p-10 bg-[#171A20] border border-white/10">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-white/[0.08]">
+    <div className="p-8 sm:p-10 bg-white border border-[#E5E7EB]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#E5E7EB]">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#FF6B18]">
             <PieChart className="w-4 h-4" />
             <span>Equity Structure</span>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-black text-[#F5F5F2] tracking-tight">
+          <h3 className="text-2xl sm:text-3xl font-black text-[#171717] tracking-tight">
             Shareholding Distribution
           </h3>
         </div>
-        <p className="text-xs sm:text-sm text-[#B9C0C9] max-w-md">
+        <p className="text-xs sm:text-sm text-[#626B75] max-w-md">
           Authorized shareholding structure across company directors as maintained in official administrative records.
         </p>
       </div>
@@ -66,7 +66,7 @@ export const ShareholdingChart: React.FC<ShareholdingChartProps> = ({ directors 
                 cy="110"
                 r={radius}
                 fill="none"
-                stroke="#111318"
+                stroke="#E5E7EB"
                 strokeWidth={strokeWidth}
               />
               {segments.map((seg, i) => (
@@ -90,10 +90,10 @@ export const ShareholdingChart: React.FC<ShareholdingChartProps> = ({ directors 
             </svg>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-              <span className="text-3xl sm:text-4xl font-black text-[#F5F5F2] font-mono">
+              <span className="text-3xl sm:text-4xl font-black text-[#171717] font-mono">
                 {totalShare}%
               </span>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#B9C0C9] font-semibold mt-1">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-[#626B75] font-semibold mt-1">
                 Total Equity
               </span>
             </div>
@@ -104,11 +104,11 @@ export const ShareholdingChart: React.FC<ShareholdingChartProps> = ({ directors 
         <div className="lg:col-span-7 space-y-6">
           {/* Combined Horizontal Stacked Bar */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-wider font-bold text-[#B9C0C9]">
+            <div className="flex items-center justify-between text-[11px] uppercase tracking-wider font-bold text-[#626B75]">
               <span>Combined Ownership Allocation</span>
-              <span className="font-mono text-[#F5F5F2]">{totalShare}% Allocated</span>
+              <span className="font-mono text-[#171717]">{totalShare}% Allocated</span>
             </div>
-            <div className="w-full h-4 bg-[#111318] border border-white/10 overflow-hidden flex">
+            <div className="w-full h-4 bg-[#F5F6F8] border border-[#E5E7EB] overflow-hidden flex">
               {segments.map((seg, i) => (
                 <motion.div
                   key={seg.director.id || i}
@@ -117,7 +117,7 @@ export const ShareholdingChart: React.FC<ShareholdingChartProps> = ({ directors 
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.8, delay: i * 0.1 }}
                   style={{ backgroundColor: seg.color }}
-                  className="h-full border-r border-[#111318] last:border-r-0"
+                  className="h-full border-r border-white last:border-r-0"
                   title={`${seg.director.name} – ${seg.share}%`}
                 />
               ))}
@@ -129,7 +129,7 @@ export const ShareholdingChart: React.FC<ShareholdingChartProps> = ({ directors 
             {segments.map((seg, i) => (
               <div
                 key={seg.director.id || i}
-                className="p-4 sm:p-5 bg-[#111318] border border-white/[0.08] space-y-3"
+                className="p-4 sm:p-5 bg-[#F5F6F8] border border-[#E5E7EB] space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
@@ -138,10 +138,10 @@ export const ShareholdingChart: React.FC<ShareholdingChartProps> = ({ directors 
                       style={{ backgroundColor: seg.color }}
                     />
                     <div>
-                      <p className="text-sm sm:text-base font-bold text-[#F5F5F2]">
+                      <p className="text-sm sm:text-base font-bold text-[#171717]">
                         {seg.director.name}
                       </p>
-                      <p className="text-[11px] uppercase tracking-wider text-[#B9C0C9]">
+                      <p className="text-[11px] uppercase tracking-wider text-[#626B75]">
                         {seg.director.designation}
                       </p>
                     </div>
@@ -151,7 +151,7 @@ export const ShareholdingChart: React.FC<ShareholdingChartProps> = ({ directors 
                   </span>
                 </div>
 
-                <div className="w-full h-2 bg-white/[0.06] overflow-hidden">
+                <div className="w-full h-2 bg-[#E5E7EB] overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     whileInView={{ width: `${Math.min(100, seg.ratioPercent)}%` }}

@@ -25,9 +25,9 @@ export const NewsSection: React.FC = () => {
   };
 
   return (
-    <section className="py-24 md:py-32 bg-[#171A20] text-[#F5F5F2] relative">
+    <section className="py-24 md:py-32 bg-white text-[#171717] relative">
       <div className="max-w-7xl mx-auto px-6 md:px-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-white/[0.08]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-[#E5E7EB]">
           <div className="max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B18]" />
@@ -40,7 +40,7 @@ export const NewsSection: React.FC = () => {
               <span className="italic font-light text-[#FF6B18]">milestones.</span>
             </h2>
           </div>
-          <p className="text-sm md:text-base text-[#B9C0C9] max-w-md font-light leading-relaxed">
+          <p className="text-sm md:text-base text-[#626B75] max-w-md font-light leading-relaxed">
             Latest operational updates, equipment acquisitions, safety briefings, and infrastructure milestones from Trimurti.
           </p>
         </div>
@@ -54,20 +54,19 @@ export const NewsSection: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.6, delay: idx * 0.1 }}
-              className="group bg-[#111318] border border-white/[0.08] hover:border-[#FF6B18]/40 transition-all flex flex-col justify-between overflow-hidden"
+              className="group bg-[#F5F6F8] border border-[#E5E7EB] hover:border-[#FF6B18]/40 transition-all flex flex-col justify-between overflow-hidden"
             >
               {item.cover_url && (
-                <div className="relative h-60 overflow-hidden">
+                <div className="relative h-60 overflow-hidden bg-white border-b border-[#E5E7EB] flex items-center justify-center p-2">
                   <img
                     src={item.cover_url}
                     alt={item.title}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-transparent to-transparent opacity-80" />
                   {item.category && (
-                    <div className="absolute top-4 left-4">
-                      <span className="px-2.5 py-1 bg-[#111318]/90 text-[10px] font-bold uppercase tracking-wider text-[#FF6B18] border border-white/10">
+                    <div className="absolute top-3 left-3">
+                      <span className="px-2.5 py-1 bg-white/95 text-[10px] font-bold uppercase tracking-wider text-[#FF6B18] border border-[#E5E7EB] shadow-card">
                         {item.category}
                       </span>
                     </div>
@@ -77,22 +76,22 @@ export const NewsSection: React.FC = () => {
 
               <div className="p-8 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs text-[#7A838E]">
+                  <div className="flex items-center gap-2 text-xs text-[#626B75]">
                     <Calendar className="w-3.5 h-3.5 text-[#FF6B18]" />
                     <span>{formatDate(item.published_at)}</span>
                   </div>
-                  <h3 className="text-xl font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors leading-snug">
+                  <h3 className="text-xl font-bold text-[#171717] group-hover:text-[#FF6B18] transition-colors leading-snug">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#7A838E] leading-relaxed line-clamp-3">
+                  <p className="text-xs sm:text-sm text-[#626B75] leading-relaxed line-clamp-3">
                     {item.excerpt || item.content}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-[#B9C0C9]">
+                <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-semibold text-[#626B75]">
                   <Link
                     to="/news"
-                    className="inline-flex items-center gap-1.5 text-[#FF6B18] hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 text-[#FF6B18] hover:text-[#171717] transition-colors"
                   >
                     <span>Read Full Update</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />

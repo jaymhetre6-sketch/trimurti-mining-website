@@ -424,10 +424,10 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-[#171A20] border border-white/10 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-white border border-[#E5E7EB] w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
         {/* Top Header */}
-        <div className="p-5 bg-[#111318] border-b border-white/10 flex items-center justify-between">
+        <div className="p-5 bg-[#F5F6F8] border-b border-[#E5E7EB] flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-[#FF6B18]/10 text-[#FF6B18] border border-[#FF6B18]/30">
               <ImageIcon className="w-5 h-5" />
@@ -437,11 +437,11 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                 <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B18]">
                   Project Photos &amp; Videos Manager
                 </span>
-                <span className="px-2 py-0.5 bg-white/[0.06] text-[10px] text-[#B9C0C9] font-mono">
+                <span className="px-2 py-0.5 bg-white border border-[#E5E7EB] text-[10px] text-[#626B75] font-mono">
                   {formatMediaCountLabel(imageCount, videoCount)}
                 </span>
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-[#F5F5F2] truncate max-w-lg">
+              <h2 className="text-base sm:text-lg font-bold text-[#171717] truncate max-w-lg">
                 {project.title}
               </h2>
             </div>
@@ -449,7 +449,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 text-[#B9C0C9] hover:text-white hover:bg-white/[0.05] transition-colors"
+            className="p-2 text-[#626B75] hover:text-[#171717] hover:bg-white border border-transparent hover:border-[#E5E7EB] transition-colors"
             title="Close Manager"
           >
             <X className="w-5 h-5" />
@@ -482,33 +482,33 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
             onDrop={handleDrop}
             className={`p-6 sm:p-8 border-2 border-dashed transition-all text-center flex flex-col items-center justify-center gap-4 ${
               isDragging
-                ? 'border-[#FF6B18] bg-[#FF6B18]/10'
-                : 'border-white/15 bg-[#111318]/60 hover:border-[#FF6B18]/50'
+                ? 'border-[#FF6B18] bg-[#FF6B18]/5'
+                : 'border-[#D1D5DB] bg-[#F5F6F8] hover:border-[#FF6B18]/60'
             }`}
           >
-            <div className="p-3 bg-white/[0.04] text-[#FF6B18] border border-white/10">
+            <div className="p-3 bg-white text-[#FF6B18] border border-[#E5E7EB] shadow-card">
               <Upload className="w-7 h-7" />
             </div>
 
             <div className="space-y-1 max-w-md">
-              <h3 className="text-sm font-bold text-[#F5F5F2]">
+              <h3 className="text-sm font-bold text-[#171717]">
                 Drag and drop project photographs &amp; videos here
               </h3>
-              <p className="text-xs text-[#7A838E]">
+              <p className="text-xs text-[#626B75]">
                 Select 10, 50, 100 or more photos and site videos (MP4, WEBM, MOV) at once. Images optimize automatically; or add YouTube/Vimeo/MP4 links.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <div className="flex items-center gap-2 bg-[#171A20] border border-white/10 px-3 py-1.5 text-xs">
-                <span className="text-[#7A838E]">Upload as:</span>
+              <div className="flex items-center gap-2 bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs">
+                <span className="text-[#626B75]">Upload as:</span>
                 <select
                   value={targetUploadCategory}
                   onChange={(e) => setTargetUploadCategory(e.target.value as ProjectPhotoCategory)}
                   className="bg-transparent text-[#FF6B18] font-bold focus:outline-none"
                 >
                   {CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat} className="bg-[#171A20] text-[#F5F5F2]">
+                    <option key={cat} value={cat} className="bg-white text-[#171717]">
                       {cat}
                     </option>
                   ))}
@@ -540,7 +540,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
           {showVideoUrlForm && (
             <form
               onSubmit={handleAddVideoLink}
-              className="p-4 bg-[#111318] border border-[#FF6B18]/40 space-y-3"
+              className="p-4 bg-[#F5F6F8] border border-[#FF6B18]/40 space-y-3"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B18] flex items-center gap-1.5">
@@ -550,7 +550,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowVideoUrlForm(false)}
-                  className="text-xs text-[#7A838E] hover:text-white"
+                  className="text-xs text-[#626B75] hover:text-[#171717]"
                 >
                   Cancel
                 </button>
@@ -562,14 +562,14 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                   value={videoUrlInput}
                   onChange={(e) => setVideoUrlInput(e.target.value)}
                   placeholder="https://youtube.com/watch?v=... or https://.../video.mp4"
-                  className="sm:col-span-2 bg-[#171A20] border border-white/15 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                  className="sm:col-span-2 bg-white border border-[#E5E7EB] px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                 />
                 <input
                   type="text"
                   value={videoCaptionInput}
                   onChange={(e) => setVideoCaptionInput(e.target.value)}
                   placeholder="Video title / caption"
-                  className="bg-[#171A20] border border-white/15 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                  className="bg-white border border-[#E5E7EB] px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                 />
               </div>
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
@@ -578,7 +578,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                   value={videoDescInput}
                   onChange={(e) => setVideoDescInput(e.target.value)}
                   placeholder="Optional description or operational note..."
-                  className="flex-1 bg-[#171A20] border border-white/15 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                  className="flex-1 bg-white border border-[#E5E7EB] px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                 />
                 <button type="submit" className="btn-primary text-xs py-2 px-5 whitespace-nowrap">
                   Attach Video to {targetUploadCategory}
@@ -589,15 +589,15 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
 
           {/* ERROR NOTICE */}
           {uploadError && (
-            <div className="p-3 bg-red-950/50 border border-red-500/40 text-red-200 text-xs flex items-center justify-between gap-3">
+            <div className="p-3 bg-red-50 border border-red-200 text-red-800 text-xs flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
                 <span>{uploadError}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setUploadError(null)}
-                className="text-red-300 hover:text-white"
+                className="text-red-500 hover:text-red-700"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -605,9 +605,9 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
           )}
 
             {uploadQueue.length > 0 && (
-              <div className="p-4 bg-[#111318] border border-white/10 space-y-3">
+              <div className="p-4 bg-[#F5F6F8] border border-[#E5E7EB] space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#F5F5F2]">
+                <span className="font-bold text-[#171717]">
                   Uploading {uploadQueue.filter((u) => u.status === 'completed').length} of {uploadQueue.length} files
                 </span>
                 <span className="text-[#FF6B18] font-mono">
@@ -620,7 +620,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                 </span>
               </div>
 
-              <div className="w-full bg-white/10 h-1.5 overflow-hidden">
+              <div className="w-full bg-[#E5E7EB] h-1.5 overflow-hidden">
                 <div
                   className="bg-[#FF6B18] h-full transition-all duration-300"
                   style={{
@@ -633,15 +633,15 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                 />
               </div>
 
-              <div className="max-h-36 overflow-y-auto space-y-1.5 divide-y divide-white/[0.04]">
+              <div className="max-h-36 overflow-y-auto space-y-1.5 divide-y divide-[#E5E7EB]">
                 {uploadQueue.map((item) => (
                   <div key={item.id} className="pt-1.5 flex flex-col text-[11px]">
                     <div className="flex items-center justify-between">
-                      <span className="text-[#B9C0C9] truncate max-w-xs">{item.name}</span>
+                      <span className="text-[#171717] truncate max-w-xs">{item.name}</span>
                       <div className="flex items-center gap-2">
                         <span
                           className={`text-[10px] ${
-                            item.status === 'error' ? 'text-red-400' : 'text-[#7A838E]'
+                            item.status === 'error' ? 'text-red-600' : 'text-[#626B75]'
                           }`}
                         >
                           {item.status}
@@ -650,7 +650,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                       </div>
                     </div>
                     {item.error && (
-                      <span className="text-[10px] text-red-400 mt-0.5">{item.error}</span>
+                      <span className="text-[10px] text-red-600 mt-0.5">{item.error}</span>
                     )}
                   </div>
                 ))}
@@ -669,7 +669,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                   className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-all border ${
                     selectedCategory === cat
                       ? 'bg-[#FF6B18] text-white border-[#FF6B18]'
-                      : 'bg-[#111318] text-[#B9C0C9] border-white/10 hover:border-white/20'
+                      : 'bg-[#F5F6F8] text-[#626B75] border-[#E5E7EB] hover:border-[#FF6B18] hover:text-[#171717]'
                   }`}
                 >
                   {cat} ({getCategoryCount(cat)})
@@ -683,16 +683,16 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search captions..."
-              className="bg-[#111318] border border-white/10 px-3 py-1.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18] min-w-[200px]"
+              className="bg-[#F5F6F8] border border-[#E5E7EB] px-3 py-1.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white min-w-[200px]"
             />
           </div>
 
           {/* PHOTOS GRID */}
           {filteredPhotos.length === 0 ? (
-            <div className="p-12 text-center bg-[#111318] border border-white/10 space-y-2">
-              <ImageIcon className="w-8 h-8 text-[#7A838E] mx-auto" />
-              <p className="text-sm font-semibold text-[#F5F5F2]">No photographs in this view</p>
-              <p className="text-xs text-[#7A838E]">
+            <div className="p-12 text-center bg-[#F5F6F8] border border-[#E5E7EB] space-y-2">
+              <ImageIcon className="w-8 h-8 text-[#9CA3AF] mx-auto" />
+              <p className="text-sm font-semibold text-[#171717]">No photographs in this view</p>
+              <p className="text-xs text-[#626B75]">
                 Upload photos above using drag-and-drop or the multi-select button.
               </p>
             </div>
@@ -709,31 +709,31 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                     onDragOver={(e) => handlePhotoDragOver(e, photo.id)}
                     onDrop={(e) => handlePhotoDrop(e, photo.id)}
                     onDragEnd={handlePhotoDragEnd}
-                    className={`bg-[#111318] border flex flex-col justify-between group overflow-hidden transition-all ${
+                    className={`bg-white border flex flex-col justify-between group overflow-hidden transition-all shadow-card ${
                       dragOverPhotoId === photo.id
                         ? 'border-[#FF6B18] ring-2 ring-[#FF6B18]/40'
-                        : 'border-white/10'
+                        : 'border-[#E5E7EB]'
                     } ${draggedPhotoId === photo.id ? 'opacity-50' : ''} ${
                       !isEditing ? 'cursor-grab active:cursor-grabbing' : ''
                     }`}
                   >
-                    {/* Thumbnail & Overlays */}
-                    <div className="relative h-44 bg-black overflow-hidden">
+                    {/* Thumbnail & Overlays — full uncropped object-contain */}
+                    <div className="relative h-44 bg-[#F5F6F8] border-b border-[#E5E7EB] overflow-hidden flex items-center justify-center p-1">
                       <MediaRenderer
                         src={photo.url}
                         alt={photo.caption || ''}
                         mediaType={photo.mediaType}
                         mode="thumbnail"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                       />
 
                       {/* Category & Media Type Badges */}
                       <div className="absolute top-2 left-2 flex items-center gap-1">
-                        <span className="px-2 py-0.5 bg-[#111318]/90 text-[9px] font-bold uppercase tracking-wider text-[#FF6B18] border border-white/10">
+                        <span className="px-2 py-0.5 bg-white/95 text-[9px] font-bold uppercase tracking-wider text-[#FF6B18] border border-[#E5E7EB]">
                           {photo.category}
                         </span>
                         {isVideoMedia(photo.url, photo.mediaType) && (
-                          <span className="px-1.5 py-0.5 bg-[#FF6B18] text-[#111318] text-[9px] font-black uppercase tracking-wider">
+                          <span className="px-1.5 py-0.5 bg-[#FF6B18] text-white text-[9px] font-black uppercase tracking-wider">
                             VIDEO
                           </span>
                         )}
@@ -742,7 +742,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                       {/* Order Number Badge & Drag Handle */}
                       <div className="absolute top-2 right-2">
                         <span
-                          className="px-1.5 py-0.5 bg-black/70 text-[9px] font-mono text-white inline-flex items-center gap-1"
+                          className="px-1.5 py-0.5 bg-white/95 border border-[#E5E7EB] text-[9px] font-mono text-[#171717] inline-flex items-center gap-1"
                           title="Drag to reorder photograph"
                         >
                           <GripVertical className="w-3 h-3 text-[#FF6B18]" />
@@ -751,11 +751,11 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                       </div>
 
                       {/* Hover Overlay with Preview & Replace */}
-                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                         <button
                           type="button"
                           onClick={() => setPreviewPhotoIndex(index)}
-                          className="p-2 bg-white/10 hover:bg-[#FF6B18] text-white transition-colors"
+                          className="p-2 bg-white hover:bg-[#FF6B18] text-[#171717] hover:text-white border border-[#E5E7EB] shadow-card transition-colors"
                           title="Full-screen Preview"
                         >
                           <Maximize2 className="w-4 h-4" />
@@ -763,7 +763,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                         <button
                           type="button"
                           onClick={() => handleStartReplace(photo.id)}
-                          className="p-2 bg-white/10 hover:bg-[#FF6B18] text-white transition-colors"
+                          className="p-2 bg-white hover:bg-[#FF6B18] text-[#171717] hover:text-white border border-[#E5E7EB] shadow-card transition-colors"
                           title="Replace Photo File"
                         >
                           <RefreshCw className="w-4 h-4" />
@@ -780,19 +780,19 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                             value={editCaption}
                             onChange={(e) => setEditCaption(e.target.value)}
                             placeholder="Photo Caption"
-                            className="w-full bg-[#171A20] border border-white/15 px-2 py-1 text-xs text-[#F5F5F2]"
+                            className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-2 py-1 text-xs text-[#171717]"
                           />
                           <textarea
                             rows={2}
                             value={editDescription}
                             onChange={(e) => setEditDescription(e.target.value)}
                             placeholder="Description / Field Note"
-                            className="w-full bg-[#171A20] border border-white/15 px-2 py-1 text-xs text-[#F5F5F2] resize-none"
+                            className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-2 py-1 text-xs text-[#171717] resize-none"
                           />
                           <select
                             value={editCategory}
                             onChange={(e) => setEditCategory(e.target.value as ProjectPhotoCategory)}
-                            className="w-full bg-[#171A20] border border-white/15 px-2 py-1 text-xs text-[#FF6B18]"
+                            className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-2 py-1 text-xs text-[#FF6B18]"
                           >
                             {CATEGORIES.map((c) => (
                               <option key={c} value={c}>
@@ -819,11 +819,11 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                         </div>
                       ) : (
                         <div className="space-y-1">
-                          <p className="text-xs font-bold text-[#F5F5F2] truncate">
+                          <p className="text-xs font-bold text-[#171717] truncate">
                             {photo.caption || 'Untitled Photograph'}
                           </p>
                           {photo.description && (
-                            <p className="text-[11px] text-[#7A838E] line-clamp-2 leading-tight">
+                            <p className="text-[11px] text-[#626B75] line-clamp-2 leading-tight">
                               {photo.description}
                             </p>
                           )}
@@ -831,13 +831,13 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                       )}
 
                       {/* Bottom Action Buttons: Reorder, Edit, Delete */}
-                      <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs">
+                      <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between text-xs">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => handleMove(index, 'up')}
                             disabled={index === 0}
-                            className="p-1 text-[#7A838E] hover:text-[#FF6B18] disabled:opacity-30"
+                            className="p-1 text-[#626B75] hover:text-[#FF6B18] disabled:opacity-30"
                             title="Move Earlier"
                           >
                             <MoveUp className="w-3.5 h-3.5" />
@@ -846,7 +846,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                             type="button"
                             onClick={() => handleMove(index, 'down')}
                             disabled={index === filteredPhotos.length - 1}
-                            className="p-1 text-[#7A838E] hover:text-[#FF6B18] disabled:opacity-30"
+                            className="p-1 text-[#626B75] hover:text-[#FF6B18] disabled:opacity-30"
                             title="Move Later"
                           >
                             <MoveDown className="w-3.5 h-3.5" />
@@ -857,7 +857,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                           <button
                             type="button"
                             onClick={() => handleStartEdit(photo)}
-                            className="p-1 text-[#B9C0C9] hover:text-[#FF6B18]"
+                            className="p-1 text-[#626B75] hover:text-[#FF6B18]"
                             title="Edit Caption & Category"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -865,7 +865,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeletePhoto(photo.id)}
-                            className="p-1 text-[#B9C0C9] hover:text-red-400"
+                            className="p-1 text-[#626B75] hover:text-red-600"
                             title="Delete Photograph"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -881,7 +881,7 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
         </div>
 
         {/* Footer info & close */}
-        <div className="p-4 bg-[#111318] border-t border-white/10 flex items-center justify-between text-xs text-[#7A838E]">
+        <div className="p-4 bg-[#F5F6F8] border-t border-[#E5E7EB] flex items-center justify-between text-xs text-[#626B75]">
           <span>
             {formatMediaCountLabel(imageCount, videoCount)} stored permanently. All changes sync automatically to the public website.
           </span>
@@ -894,28 +894,28 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
       {/* FULLSCREEN PREVIEW LIGHTBOX */}
       {previewPhotoIndex !== null && filteredPhotos[previewPhotoIndex] && (
         <div
-          className="fixed inset-0 z-[60] bg-black/95 flex flex-col justify-between p-4 sm:p-8"
+          className="fixed inset-0 z-[60] bg-white/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-8"
           onClick={() => setPreviewPhotoIndex(null)}
         >
-          <div className="flex items-center justify-between text-white z-10">
+          <div className="flex items-center justify-between text-[#171717] pb-3 border-b border-[#E5E7EB] z-10">
             <div className="flex items-center gap-3">
               <span className="text-xs uppercase font-bold text-[#FF6B18]">
                 {filteredPhotos[previewPhotoIndex].category}
               </span>
-              <span className="text-xs text-[#7A838E] font-mono">
+              <span className="text-xs text-[#626B75] font-mono">
                 {previewPhotoIndex + 1} / {filteredPhotos.length}
               </span>
             </div>
             <button
               onClick={() => setPreviewPhotoIndex(null)}
-              className="p-2 text-white hover:text-[#FF6B18] bg-white/10"
+              className="p-2 text-[#626B75] hover:text-[#FF6B18] bg-[#F5F6F8] border border-[#E5E7EB]"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           <div
-            className="relative flex-1 flex items-center justify-center my-4"
+            className="relative flex-1 flex items-center justify-center my-4 bg-[#F5F6F8] border border-[#E5E7EB] p-2 sm:p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <MediaRenderer
@@ -930,20 +930,20 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
                   filteredPhotos[previewPhotoIndex].url,
                   filteredPhotos[previewPhotoIndex].mediaType
                 ) === 'embed'
-                  ? 'w-[85vw] max-w-4xl aspect-video border border-white/15 bg-black'
+                  ? 'w-[85vw] max-w-4xl aspect-video border border-[#E5E7EB] bg-black'
                   : detectMediaKind(
                       filteredPhotos[previewPhotoIndex].url,
                       filteredPhotos[previewPhotoIndex].mediaType
                     ) === 'video'
-                  ? 'w-[85vw] max-w-4xl max-h-[75vh] object-contain border border-white/15 bg-black'
-                  : 'max-h-[75vh] max-w-full object-contain'
+                  ? 'w-[85vw] max-w-4xl max-h-[75vh] object-contain border border-[#E5E7EB] bg-black'
+                  : 'max-h-[75vh] max-w-full object-contain bg-white border border-[#E5E7EB] shadow-elevated'
               }
             />
 
             {/* Prev Button */}
             <button
               onClick={handlePrevPreview}
-              className="absolute left-2 sm:left-6 p-3 bg-black/70 hover:bg-[#FF6B18] text-white transition-colors"
+              className="absolute left-2 sm:left-6 p-3 bg-white hover:bg-[#FF6B18] text-[#171717] hover:text-white border border-[#E5E7EB] shadow-card transition-colors"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
@@ -951,21 +951,21 @@ export const ProjectPhotosManager: React.FC<ProjectPhotosManagerProps> = ({
             {/* Next Button */}
             <button
               onClick={handleNextPreview}
-              className="absolute right-2 sm:right-6 p-3 bg-black/70 hover:bg-[#FF6B18] text-white transition-colors"
+              className="absolute right-2 sm:right-6 p-3 bg-white hover:bg-[#FF6B18] text-[#171717] hover:text-white border border-[#E5E7EB] shadow-card transition-colors"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
           </div>
 
           <div
-            className="max-w-2xl mx-auto text-center space-y-1 text-white"
+            className="max-w-2xl mx-auto text-center space-y-1 text-[#171717]"
             onClick={(e) => e.stopPropagation()}
           >
             <h4 className="text-base font-bold">
               {filteredPhotos[previewPhotoIndex].caption || 'Untitled Photograph'}
             </h4>
             {filteredPhotos[previewPhotoIndex].description && (
-              <p className="text-xs text-[#B9C0C9]">
+              <p className="text-xs text-[#626B75]">
                 {filteredPhotos[previewPhotoIndex].description}
               </p>
             )}

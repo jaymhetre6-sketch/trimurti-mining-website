@@ -10,9 +10,13 @@ interface BrandLogoProps {
 
 interface BrandMarkProps {
   className?: string;
+  ridgeClassName?: string;
 }
 
-export const BrandMark: React.FC<BrandMarkProps> = ({ className = 'w-full h-full' }) => (
+export const BrandMark: React.FC<BrandMarkProps> = ({
+  className = 'w-full h-full',
+  ridgeClassName = 'stroke-[#626B75]',
+}) => (
   <svg viewBox="0 0 50 46" aria-hidden="true" className={`fill-none ${className}`}>
     {/* Outer Triangle Profile in Brand Orange */}
     <path
@@ -22,7 +26,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ className = 'w-full h-full
     {/* Inner Mountain Ridge in Steel Slate */}
     <path
       d="m16 41 9-16 9 16"
-      className="stroke-[#B9C0C9] stroke-[2.5]"
+      className={`stroke-[2.5] ${ridgeClassName}`}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -30,7 +34,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ className = 'w-full h-full
 );
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
-  light = true,
+  light = false,
   isAdmin = false,
   className = '',
   showSubtitle = true,
@@ -39,15 +43,23 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <Link to={isAdmin ? '/admin' : '/'} className={`group flex items-center gap-3 select-none ${className}`}>
       {/* Geometric Mountain / Mining Peak Icon */}
       <div className="relative w-8 h-8 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-        <BrandMark />
+        <BrandMark ridgeClassName={light ? 'stroke-[#B9C0C9]' : 'stroke-[#626B75]'} />
       </div>
 
       <div className="flex flex-col leading-none">
-        <span className="font-extrabold text-base tracking-widest text-[#F5F5F2] uppercase font-sans">
+        <span
+          className={`font-extrabold text-base tracking-widest uppercase font-sans ${
+            light ? 'text-[#F5F5F2]' : 'text-[#171717]'
+          }`}
+        >
           TRIMURTI
         </span>
         {showSubtitle && (
-          <span className="text-[9px] font-semibold tracking-[0.22em] text-[#B9C0C9] uppercase mt-0.5 group-hover:text-[#FF6B18] transition-colors">
+          <span
+            className={`text-[9px] font-semibold tracking-[0.22em] uppercase mt-0.5 group-hover:text-[#FF6B18] transition-colors ${
+              light ? 'text-[#B9C0C9]' : 'text-[#626B75]'
+            }`}
+          >
             {isAdmin ? 'ADMINISTRATION' : 'MINING & INFRASTRUCTURE'}
           </span>
         )}

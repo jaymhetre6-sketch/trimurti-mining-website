@@ -27,9 +27,9 @@ export const ProjectsPage: React.FC = () => {
   });
 
   return (
-    <div className="pt-32 pb-24 bg-[#111318] text-[#F5F5F2] min-h-screen">
+    <div className="pt-32 pb-24 bg-white text-[#171717] min-h-screen">
       {/* Page Header */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-12 border-b border-white/[0.08]">
+      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-12 border-b border-[#E5E7EB]">
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B18]" />
@@ -41,10 +41,10 @@ export const ProjectsPage: React.FC = () => {
             Work in <br />
             <span className="text-[#FF6B18]">motion.</span>
           </h1>
-          <p className="text-base sm:text-lg text-[#B9C0C9] font-light leading-relaxed pt-2">
+          <p className="text-base sm:text-lg text-[#626B75] font-light leading-relaxed pt-2">
             Explore surface mining overburden excavation, bulk earthwork, highway formation, and pit logistics projects executed by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED.
           </p>
-          <p className="text-xs text-[#7A838E] border-l-2 border-[#FF6B18]/50 pl-3">
+          <p className="text-xs text-[#626B75] border-l-2 border-[#FF6B18]/50 pl-3">
             Note: Project information is displayed in accordance with client confidentiality agreements. Representative imagery is utilized where client nondisclosure governs.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
@@ -63,7 +63,7 @@ export const ProjectsPage: React.FC = () => {
 
       {/* Filter and Search Bar */}
       <section className="max-w-7xl mx-auto px-6 md:px-10 pt-10">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 p-4 bg-[#171A20] border border-white/10">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 p-4 bg-[#F5F6F8] border border-[#E5E7EB]">
           {/* Category Chips */}
           <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => (
@@ -73,7 +73,7 @@ export const ProjectsPage: React.FC = () => {
                 className={`px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition-all ${
                   category === cat
                     ? 'bg-[#FF6B18] text-white shadow-glow-orange'
-                    : 'bg-white/[0.04] text-[#B9C0C9] hover:text-[#F5F5F2]'
+                    : 'bg-white text-[#626B75] border border-[#E5E7EB] hover:border-[#FF6B18]'
                 }`}
               >
                 {cat}
@@ -83,13 +83,13 @@ export const ProjectsPage: React.FC = () => {
 
           {/* Search Input */}
           <div className="relative min-w-[260px]">
-            <Search className="w-4 h-4 text-[#7A838E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search scope, location, keyword…"
-              className="w-full bg-[#111318] border border-white/10 pl-10 pr-4 py-2 text-xs text-[#F5F5F2] placeholder-[#7A838E] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] pl-10 pr-4 py-2 text-xs text-[#171717] placeholder-[#9CA3AF] focus:outline-none focus:border-[#FF6B18]"
             />
           </div>
         </div>
@@ -98,9 +98,9 @@ export const ProjectsPage: React.FC = () => {
       {/* Projects Grid */}
       <section className="max-w-7xl mx-auto px-6 md:px-10 py-12">
         {filtered.length === 0 ? (
-          <div className="p-16 text-center bg-[#171A20] border border-white/10 space-y-3">
-            <p className="text-base font-semibold text-[#F5F5F2]">No projects match your current filter.</p>
-            <p className="text-xs text-[#7A838E]">Try clearing the search query or selecting "All" categories.</p>
+          <div className="p-16 text-center bg-[#F5F6F8] border border-[#E5E7EB] space-y-3">
+            <p className="text-base font-semibold text-[#171717]">No projects match your current filter.</p>
+            <p className="text-xs text-[#626B75]">Try clearing the search query or selecting "All" categories.</p>
             <button
               onClick={() => {
                 setCategory('All');
@@ -122,27 +122,26 @@ export const ProjectsPage: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.5, delay: idx * 0.05 }}
-                  className="group bg-[#171A20] border border-white/10 overflow-hidden flex flex-col justify-between"
+                  className="group bg-white border border-[#E5E7EB] shadow-card overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="relative h-72 overflow-hidden">
+                  <div className="relative h-72 overflow-hidden bg-[#F5F6F8] border-b border-[#E5E7EB] flex items-center justify-center p-2">
                     <img
                       src={project.cover_url}
                       alt={`${project.title} — ${project.category} by TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED`}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.02]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#171A20] via-transparent to-transparent opacity-90" />
 
-                    <div className="absolute top-4 left-4">
-                      <span className="px-3 py-1 bg-[#111318]/90 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider text-[#FF6B18] border border-white/10">
+                    <div className="absolute top-3 left-3">
+                      <span className="px-3 py-1 bg-white/95 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider text-[#FF6B18] border border-[#E5E7EB] shadow-card">
                         {project.category}
                       </span>
                     </div>
 
                     {project.location && (
-                      <div className="absolute top-4 right-4">
-                        <span className="px-3 py-1 bg-[#111318]/90 backdrop-blur-md text-[10px] text-[#B9C0C9] border border-white/10 flex items-center gap-1">
+                      <div className="absolute top-3 right-3">
+                        <span className="px-3 py-1 bg-white/95 backdrop-blur-md text-[10px] text-[#626B75] border border-[#E5E7EB] shadow-card flex items-center gap-1">
                           <MapPin className="w-3 h-3 text-[#FF6B18]" />
                           {project.location}
                         </span>
@@ -152,10 +151,10 @@ export const ProjectsPage: React.FC = () => {
 
                   <div className="p-8 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
-                      <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors">
+                      <h2 className="text-xl sm:text-2xl font-bold text-[#171717] group-hover:text-[#FF6B18] transition-colors">
                         {project.title}
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#7A838E] leading-relaxed line-clamp-3">
+                      <p className="text-xs sm:text-sm text-[#626B75] leading-relaxed line-clamp-3">
                         {project.description}
                       </p>
                     </div>
@@ -169,7 +168,7 @@ export const ProjectsPage: React.FC = () => {
                           {project.scope.slice(0, 3).map((item, i) => (
                             <span
                               key={i}
-                              className="text-[10px] px-2.5 py-1 bg-[#111318] border border-white/[0.06] text-[#B9C0C9]"
+                              className="text-[10px] px-2.5 py-1 bg-[#F5F6F8] border border-[#E5E7EB] text-[#626B75]"
                             >
                               {item}
                             </span>
@@ -178,18 +177,18 @@ export const ProjectsPage: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="pt-6 border-t border-white/[0.06] flex items-center justify-between gap-2 text-xs font-bold text-[#B9C0C9]">
+                    <div className="pt-6 border-t border-[#E5E7EB] flex items-center justify-between gap-2 text-xs font-bold text-[#626B75]">
                       <div className="flex items-center gap-3">
                         <Link
                           to={`/projects/${project.slug}`}
-                          className="inline-flex items-center gap-1.5 text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-[#171717] group-hover:text-[#FF6B18] transition-colors"
                         >
                           <span>Full Project Profile</span>
                           <ArrowUpRight className="w-4 h-4 text-[#FF6B18]" />
                         </Link>
                         <Link
                           to={`/projects/${project.slug}#project-gallery`}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#111318] border border-white/10 text-[10px] font-mono text-[#FF6B18] hover:border-[#FF6B18] transition-colors"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#F5F6F8] border border-[#E5E7EB] text-[10px] font-mono text-[#FF6B18] hover:border-[#FF6B18] transition-colors"
                         >
                           <ImageIcon className="w-3 h-3" />
                           <span>
@@ -203,7 +202,7 @@ export const ProjectsPage: React.FC = () => {
 
                       <Link
                         to="/contact"
-                        className="text-[11px] text-[#7A838E] hover:text-[#FF6B18] uppercase tracking-wider"
+                        className="text-[11px] text-[#626B75] hover:text-[#FF6B18] uppercase tracking-wider"
                       >
                         Request Quote
                       </Link>

@@ -384,7 +384,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   if (sessionLoading) {
     return (
-      <div className="min-h-screen bg-[#0B0D11] flex items-center justify-center text-[#B9C0C9]">
+      <div className="min-h-screen bg-[#F5F6F8] flex items-center justify-center text-[#626B75]">
         <div className="space-y-4 text-center">
           <div className="w-8 h-8 border-2 border-[#FF6B18] border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-xs uppercase tracking-widest">Verifying Secure Admin Authorization…</p>
@@ -394,16 +394,16 @@ export const AdminDashboardPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0D11] text-[#F5F5F2] flex flex-col">
+    <div className="min-h-screen bg-[#F5F6F8] text-[#171717] flex flex-col">
       {/* Top Admin Bar */}
-      <header className="h-16 bg-[#111318] border-b border-white/[0.08] px-6 flex items-center justify-between z-30">
+      <header className="h-16 bg-white border-b border-[#E5E7EB] px-6 flex items-center justify-between z-30 shadow-card">
         <div className="flex items-center gap-6">
           <BrandLogo isAdmin={true} />
 
           {/* Database Connection Pill */}
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-white/[0.03] border border-white/10 text-[11px]">
-            <Database className={`w-3.5 h-3.5 ${isLiveSupabase ? 'text-emerald-400' : 'text-[#FF6B18]'}`} />
-            <span className="text-[#B9C0C9]">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-[#F5F6F8] border border-[#E5E7EB] text-[11px]">
+            <Database className={`w-3.5 h-3.5 ${isLiveSupabase ? 'text-emerald-600' : 'text-[#FF6B18]'}`} />
+            <span className="text-[#626B75]">
               {isLiveSupabase ? 'Supabase Database Connected' : 'Local Persistence Store'}
             </span>
           </div>
@@ -414,19 +414,19 @@ export const AdminDashboardPage: React.FC = () => {
             to="/"
             target="_blank"
             rel="noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#B9C0C9] hover:text-[#FF6B18] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#626B75] hover:text-[#FF6B18] transition-colors"
           >
             <span>Live Website</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
 
-          <span className="hidden md:inline-block text-xs text-[#7A838E] border-l border-white/10 pl-4">
-            Signed in as: <span className="text-[#F5F5F2] font-semibold">{adminEmail}</span>
+          <span className="hidden md:inline-block text-xs text-[#626B75] border-l border-[#E5E7EB] pl-4">
+            Signed in as: <span className="text-[#171717] font-semibold">{adminEmail}</span>
           </span>
 
           <button
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-red-400 bg-red-950/20 border border-red-500/20 hover:bg-red-900/40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -437,7 +437,7 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Main Admin Layout */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
         {/* Sidebar Nav */}
-        <aside className="w-full md:w-64 bg-[#111318] border-b md:border-b-0 md:border-r border-white/[0.08] p-4 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible">
+        <aside className="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-[#E5E7EB] p-4 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible">
           {[
             { id: 'projects', label: 'Projects', icon: Briefcase, count: projects.length },
             { id: 'gallery', label: 'Field Gallery', icon: Image, count: gallery.length },
@@ -463,7 +463,7 @@ export const AdminDashboardPage: React.FC = () => {
                 className={`flex items-center justify-between px-3.5 py-3 text-xs font-semibold uppercase tracking-wider transition-all whitespace-nowrap ${
                   isActive
                     ? 'bg-[#FF6B18] text-white shadow-glow-orange'
-                    : 'text-[#B9C0C9] hover:bg-white/[0.04] hover:text-[#F5F5F2]'
+                    : 'text-[#626B75] hover:bg-[#F5F6F8] hover:text-[#171717]'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
@@ -473,7 +473,7 @@ export const AdminDashboardPage: React.FC = () => {
                 {tab.count !== undefined && (
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-none font-mono ${
-                      isActive ? 'bg-black/30 text-white' : 'bg-white/[0.06] text-[#7A838E]'
+                      isActive ? 'bg-black/20 text-white' : 'bg-[#F5F6F8] text-[#626B75] border border-[#E5E7EB]'
                     }`}
                   >
                     {tab.count}
@@ -485,20 +485,20 @@ export const AdminDashboardPage: React.FC = () => {
         </aside>
 
         {/* Content Body */}
-        <main className="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#0E1015]">
+        <main className="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#F5F6F8]">
           {/* Notification Toast */}
           {feedback && (
             <div
               className={`p-4 mb-6 flex items-start gap-3 border transition-all ${
                 feedback.type === 'success'
-                  ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
-                  : 'bg-red-950/40 border-red-500/30 text-red-300'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-red-50 border-red-200 text-red-800'
               }`}
             >
               {feedback.type === 'success' ? (
-                <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-400 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-600 mt-0.5" />
               ) : (
-                <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-400 mt-0.5" />
+                <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-600 mt-0.5" />
               )}
               <span className="text-xs font-medium">{feedback.message}</span>
             </div>
@@ -509,12 +509,12 @@ export const AdminDashboardPage: React.FC = () => {
           {/* ============================================================== */}
           {activeTab === 'projects' && (
             <div className="space-y-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight text-[#F5F5F2]">
+                  <h2 className="text-2xl font-bold tracking-tight text-[#171717]">
                     Projects Management
                   </h2>
-                  <p className="text-xs text-[#7A838E]">
+                  <p className="text-xs text-[#626B75]">
                     Published projects automatically synchronize to the public website showcase.
                   </p>
                 </div>
@@ -531,15 +531,15 @@ export const AdminDashboardPage: React.FC = () => {
 
               {/* PROJECT EDITOR FORM */}
               {editingProject ? (
-                <div className="p-8 bg-[#171A20] border border-white/10 space-y-6">
-                  <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                    <h3 className="text-lg font-bold text-[#F5F5F2]">
+                <div className="p-8 bg-white border border-[#E5E7EB] shadow-card space-y-6">
+                  <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB]">
+                    <h3 className="text-lg font-bold text-[#171717]">
                       {editingProject.id ? 'Edit Project Profile' : 'Create New Project Profile'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setEditingProject(null)}
-                      className="text-xs text-[#B9C0C9] hover:text-white"
+                      className="text-xs text-[#626B75] hover:text-[#171717]"
                     >
                       Cancel & Return
                     </button>
@@ -548,7 +548,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <form onSubmit={handleSaveProject} className="space-y-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div className="space-y-1.5">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                           Project Title *
                         </label>
                         <input
@@ -557,18 +557,18 @@ export const AdminDashboardPage: React.FC = () => {
                           value={editingProject.title || ''}
                           onChange={(e) => setEditingProject({ ...editingProject, title: e.target.value })}
                           placeholder="e.g. Surface Mining & Overburden Removal"
-                          className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                          className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                         />
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                           Category Sector
                         </label>
                         <select
                           value={editingProject.category || 'Mining Services'}
                           onChange={(e) => setEditingProject({ ...editingProject, category: e.target.value })}
-                          className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                          className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                         >
                           <option value="Mining Services">Mining Services</option>
                           <option value="Earthwork & Excavation">Earthwork & Excavation</option>
@@ -581,7 +581,7 @@ export const AdminDashboardPage: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div className="space-y-1.5">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                           Location
                         </label>
                         <input
@@ -589,12 +589,12 @@ export const AdminDashboardPage: React.FC = () => {
                           value={editingProject.location || ''}
                           onChange={(e) => setEditingProject({ ...editingProject, location: e.target.value })}
                           placeholder="e.g. Central Mining Belt"
-                          className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                          className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                         />
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                           Client / Sector Classification
                         </label>
                         <input
@@ -602,13 +602,13 @@ export const AdminDashboardPage: React.FC = () => {
                           value={editingProject.client || ''}
                           onChange={(e) => setEditingProject({ ...editingProject, client: e.target.value })}
                           placeholder="e.g. Industrial Mineral Consortium"
-                          className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                          className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                         Short Summary
                       </label>
                       <input
@@ -616,12 +616,12 @@ export const AdminDashboardPage: React.FC = () => {
                         value={editingProject.summary || ''}
                         onChange={(e) => setEditingProject({ ...editingProject, summary: e.target.value })}
                         placeholder="Brief 1-sentence synopsis for project card preview..."
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                         Detailed Execution Narrative *
                       </label>
                       <textarea
@@ -630,14 +630,14 @@ export const AdminDashboardPage: React.FC = () => {
                         value={editingProject.description || ''}
                         onChange={(e) => setEditingProject({ ...editingProject, description: e.target.value })}
                         placeholder="Thorough description of operations, pit conditions, compaction standards..."
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
 
                     {/* Scope & Equipment inputs */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div className="space-y-1.5">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                           Scope Items (One per line)
                         </label>
                         <textarea
@@ -645,12 +645,12 @@ export const AdminDashboardPage: React.FC = () => {
                           value={scopeInput}
                           onChange={(e) => setScopeInput(e.target.value)}
                           placeholder="Topsoil preservation&#10;Overburden mass excavation&#10;Bench slope stabilization"
-                          className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                          className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                         />
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                           Heavy Plant & Equipment Deployed (One per line)
                         </label>
                         <textarea
@@ -658,14 +658,14 @@ export const AdminDashboardPage: React.FC = () => {
                           value={equipmentInput}
                           onChange={(e) => setEquipmentInput(e.target.value)}
                           placeholder="30T - 48T Heavy Excavators&#10;Multi-axle Tipper Dumpers&#10;Vibratory Soil Compactors"
-                          className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                          className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                         />
                       </div>
                     </div>
 
                     {/* Cover Image & Upload */}
                     <div className="space-y-2">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                         Cover Photo
                       </label>
                       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
@@ -674,7 +674,7 @@ export const AdminDashboardPage: React.FC = () => {
                           value={editingProject.cover_url || ''}
                           onChange={(e) => setEditingProject({ ...editingProject, cover_url: e.target.value })}
                           placeholder="Image URL or upload below"
-                          className="flex-1 bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                          className="flex-1 bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                         />
                         <label className="cursor-pointer btn-secondary text-xs py-2.5 px-4 whitespace-nowrap">
                           <Upload className="w-3.5 h-3.5 mr-1" />
@@ -693,18 +693,18 @@ export const AdminDashboardPage: React.FC = () => {
                       </div>
 
                       {editingProject.cover_url && (
-                        <div className="w-32 h-20 border border-white/10 overflow-hidden mt-2">
-                          <img src={editingProject.cover_url} alt="" className="w-full h-full object-cover" />
+                        <div className="w-32 h-24 bg-[#F5F6F8] border border-[#E5E7EB] overflow-hidden mt-2 flex items-center justify-center p-1">
+                          <img src={editingProject.cover_url} alt="" className="w-full h-full object-contain" />
                         </div>
                       )}
                     </div>
 
                     {/* Dedicated Project Photos & Videos Section */}
-                    <div className="p-4 bg-[#111318] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="p-4 bg-[#F5F6F8] border border-[#E5E7EB] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div>
-                        <p className="text-xs font-bold text-[#F5F5F2] uppercase tracking-wider flex items-center gap-2">
+                        <p className="text-xs font-bold text-[#171717] uppercase tracking-wider flex items-center gap-2">
                           <span>Project Photos &amp; Videos</span>
-                          <span className="px-2 py-0.5 bg-[#FF6B18]/20 text-[#FF6B18] text-[10px] font-mono">
+                          <span className="px-2 py-0.5 bg-[#FF6B18]/15 text-[#FF6B18] text-[10px] font-mono">
                             {(() => {
                               const counts = getProjectMediaCounts({
                                 photos: editingProject.photos,
@@ -716,7 +716,7 @@ export const AdminDashboardPage: React.FC = () => {
                             })()}
                           </span>
                         </p>
-                        <p className="text-[11px] text-[#7A838E] mt-0.5">
+                        <p className="text-[11px] text-[#626B75] mt-0.5">
                           Multi-select unlimited photos and site videos across Before Work, Site Inspection, Work in Progress, Treatment Process, and After Work.
                         </p>
                       </div>
@@ -734,7 +734,7 @@ export const AdminDashboardPage: React.FC = () => {
                           <span>Manage Photos &amp; Videos</span>
                         </button>
                       ) : (
-                        <span className="text-[11px] text-[#7A838E] italic">
+                        <span className="text-[11px] text-[#626B75] italic">
                           Save project profile first to upload multiple photos or videos
                         </span>
                       )}
@@ -742,7 +742,7 @@ export const AdminDashboardPage: React.FC = () => {
 
                     {/* Status & Featured */}
                     <div className="flex items-center gap-8 pt-2">
-                      <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#171717]">
                         <input
                           type="checkbox"
                           checked={editingProject.status === 'published'}
@@ -757,7 +757,7 @@ export const AdminDashboardPage: React.FC = () => {
                         <span>Publish to Public Website</span>
                       </label>
 
-                      <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#171717]">
                         <input
                           type="checkbox"
                           checked={editingProject.featured || false}
@@ -768,7 +768,7 @@ export const AdminDashboardPage: React.FC = () => {
                       </label>
                     </div>
 
-                    <div className="flex items-center gap-4 pt-4 border-t border-white/10">
+                    <div className="flex items-center gap-4 pt-4 border-t border-[#E5E7EB]">
                       <button
                         type="submit"
                         disabled={actionLoading}
@@ -788,9 +788,9 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               ) : (
                 /* PROJECTS LIST TABLE */
-                <div className="bg-[#171A20] border border-white/10 overflow-x-auto">
+                <div className="bg-white border border-[#E5E7EB] shadow-card overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#111318] border-b border-white/10 text-[10px] uppercase tracking-wider text-[#7A838E]">
+                    <thead className="bg-[#F5F6F8] border-b border-[#E5E7EB] text-[10px] uppercase tracking-wider text-[#626B75]">
                       <tr>
                         <th className="p-4">Cover</th>
                         <th className="p-4">Project Title</th>
@@ -801,31 +801,31 @@ export const AdminDashboardPage: React.FC = () => {
                         <th className="p-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.06]">
+                    <tbody className="divide-y divide-[#E5E7EB]">
                       {projects.map((project) => (
-                        <tr key={project.id} className="hover:bg-white/[0.02] transition-colors">
+                        <tr key={project.id} className="hover:bg-[#F5F6F8]/70 transition-colors">
                           <td className="p-4">
                             <img
                               src={project.cover_url}
                               alt=""
-                              className="w-16 h-10 object-cover border border-white/10"
+                              className="w-16 h-12 object-contain bg-[#F5F6F8] border border-[#E5E7EB]"
                             />
                           </td>
-                          <td className="p-4 font-bold text-[#F5F5F2]">
+                          <td className="p-4 font-bold text-[#171717]">
                             {project.title}
                             {project.featured && (
-                              <span className="ml-2 text-[9px] bg-[#FF6B18]/20 text-[#FF6B18] px-1.5 py-0.5 uppercase tracking-wider font-bold">
+                              <span className="ml-2 text-[9px] bg-[#FF6B18]/15 text-[#FF6B18] px-1.5 py-0.5 uppercase tracking-wider font-bold">
                                 Featured
                               </span>
                             )}
                           </td>
-                          <td className="p-4 text-[#B9C0C9]">{project.category}</td>
-                          <td className="p-4 text-[#7A838E]">{project.location || '—'}</td>
+                          <td className="p-4 text-[#626B75]">{project.category}</td>
+                          <td className="p-4 text-[#626B75]">{project.location || '—'}</td>
                           <td className="p-4">
                             <button
                               type="button"
                               onClick={() => setManagingPhotosProject(project)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-white/[0.04] border border-white/10 hover:border-[#FF6B18] text-[#F5F5F2] hover:text-[#FF6B18] transition-colors whitespace-nowrap"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[#F5F6F8] border border-[#E5E7EB] hover:border-[#FF6B18] text-[#171717] hover:text-[#FF6B18] transition-colors whitespace-nowrap"
                               title="Upload or manage project photos and videos"
                             >
                               <Image className="w-3.5 h-3.5 text-[#FF6B18]" />
@@ -844,8 +844,8 @@ export const AdminDashboardPage: React.FC = () => {
                               onClick={() => handleTogglePublishProject(project)}
                               className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${
                                 project.status === 'published'
-                                  ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30'
-                                  : 'bg-amber-950/40 text-amber-300 border-amber-500/30'
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                  : 'bg-amber-50 text-amber-800 border-amber-200'
                               }`}
                             >
                               {project.status === 'published' ? 'Published' : 'Draft'}
@@ -854,21 +854,21 @@ export const AdminDashboardPage: React.FC = () => {
                           <td className="p-4 text-right space-x-2 whitespace-nowrap">
                             <button
                               onClick={() => setManagingPhotosProject(project)}
-                              className="p-1.5 text-[#B9C0C9] hover:text-[#FF6B18] transition-colors"
+                              className="p-1.5 text-[#626B75] hover:text-[#FF6B18] transition-colors"
                               title="Manage Photographs"
                             >
                               <Image className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleEditProject(project)}
-                              className="p-1.5 text-[#B9C0C9] hover:text-[#FF6B18] transition-colors"
+                              className="p-1.5 text-[#626B75] hover:text-[#FF6B18] transition-colors"
                               title="Edit Project"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleDeleteProject(project.id, project.title)}
-                              className="p-1.5 text-[#B9C0C9] hover:text-red-400 transition-colors"
+                              className="p-1.5 text-[#626B75] hover:text-red-600 transition-colors"
                               title="Delete Project"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -888,12 +888,12 @@ export const AdminDashboardPage: React.FC = () => {
           {/* ============================================================== */}
           {activeTab === 'gallery' && (
             <div className="space-y-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight text-[#F5F5F2]">
+                  <h2 className="text-2xl font-bold tracking-tight text-[#171717]">
                     Field Gallery Management
                   </h2>
-                  <p className="text-xs text-[#7A838E]">
+                  <p className="text-xs text-[#626B75]">
                     Upload and categorize heavy equipment photography and site operations.
                   </p>
                 </div>
@@ -919,28 +919,28 @@ export const AdminDashboardPage: React.FC = () => {
 
               {/* GALLERY ITEM EDITOR */}
               {editingGallery ? (
-                <div className="p-8 bg-[#171A20] border border-white/10 space-y-6 max-w-2xl">
-                  <h3 className="text-lg font-bold text-[#F5F5F2]">
+                <div className="p-8 bg-white border border-[#E5E7EB] shadow-card space-y-6 max-w-2xl">
+                  <h3 className="text-lg font-bold text-[#171717]">
                     {editingGallery.id ? 'Edit Media Item' : 'Upload New Gallery Media'}
                   </h3>
                   <form onSubmit={handleSaveGallery} className="space-y-4">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Title *</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Title *</label>
                       <input
                         type="text"
                         required
                         value={editingGallery.title || ''}
                         onChange={(e) => setEditingGallery({ ...editingGallery, title: e.target.value })}
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Category</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Category</label>
                       <select
                         value={editingGallery.category || 'Mining Operations'}
                         onChange={(e) => setEditingGallery({ ...editingGallery, category: e.target.value })}
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       >
                         <option value="Mining Operations">Mining Operations</option>
                         <option value="Material Handling">Material Handling</option>
@@ -950,7 +950,7 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">
                         Photo / Video File or URL (JPG, PNG, MP4, YouTube, Vimeo) *
                       </label>
                       <div className="flex gap-3">
@@ -966,7 +966,7 @@ export const AdminDashboardPage: React.FC = () => {
                             })
                           }
                           placeholder="Paste image/video URL (MP4, YouTube, Vimeo) or upload"
-                          className="flex-1 bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                          className="flex-1 bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                         />
                         <label className="cursor-pointer btn-secondary text-xs py-2 px-3 whitespace-nowrap">
                           <Upload className="w-3.5 h-3.5 mr-1" />
@@ -982,30 +982,30 @@ export const AdminDashboardPage: React.FC = () => {
                         </label>
                       </div>
                       {editingGallery.image_url && (
-                        <div className="w-40 h-24 border border-white/10 overflow-hidden bg-black">
+                        <div className="w-40 h-28 border border-[#E5E7EB] overflow-hidden bg-[#F5F6F8] flex items-center justify-center p-1">
                           <MediaRenderer
                             src={editingGallery.image_url}
                             alt={editingGallery.title || ''}
                             mediaType={editingGallery.media_type}
                             mode="thumbnail"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                           />
                         </div>
                       )}
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Caption</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Caption</label>
                       <input
                         type="text"
                         value={editingGallery.caption || ''}
                         onChange={(e) => setEditingGallery({ ...editingGallery, caption: e.target.value })}
                         placeholder="Brief description of field activity..."
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
 
-                    <div className="flex gap-4 pt-4 border-t border-white/10">
+                    <div className="flex gap-4 pt-4 border-t border-[#E5E7EB]">
                       <button type="submit" className="btn-primary text-xs">Save to Gallery</button>
                       <button type="button" onClick={() => setEditingGallery(null)} className="btn-secondary text-xs">Cancel</button>
                     </div>
@@ -1014,21 +1014,21 @@ export const AdminDashboardPage: React.FC = () => {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                   {gallery.map((item) => (
-                    <div key={item.id} className="bg-[#171A20] border border-white/10 overflow-hidden flex flex-col justify-between">
-                      <div className="relative h-48">
+                    <div key={item.id} className="bg-white border border-[#E5E7EB] shadow-card overflow-hidden flex flex-col justify-between">
+                      <div className="relative h-48 bg-[#F5F6F8] border-b border-[#E5E7EB] flex items-center justify-center p-1">
                         <MediaRenderer
                           src={item.image_url}
                           alt={item.title}
                           mediaType={item.media_type}
                           mode="thumbnail"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
                         <div className="absolute top-2 left-2 flex items-center gap-1">
-                          <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 bg-[#111318]/90 text-[#FF6B18]">
+                          <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 bg-white/95 border border-[#E5E7EB] text-[#FF6B18]">
                             {item.category}
                           </span>
                           {isVideoMedia(item.image_url, item.media_type) && (
-                            <span className="text-[9px] uppercase font-black tracking-wider px-1.5 py-0.5 bg-[#FF6B18] text-[#111318]">
+                            <span className="text-[9px] uppercase font-black tracking-wider px-1.5 py-0.5 bg-[#FF6B18] text-white">
                               VIDEO
                             </span>
                           )}
@@ -1036,12 +1036,12 @@ export const AdminDashboardPage: React.FC = () => {
                       </div>
                       <div className="p-4 flex items-center justify-between">
                         <div>
-                          <h4 className="text-xs font-bold text-[#F5F5F2]">{item.title}</h4>
-                          {item.caption && <p className="text-[10px] text-[#7A838E] line-clamp-1">{item.caption}</p>}
+                          <h4 className="text-xs font-bold text-[#171717]">{item.title}</h4>
+                          {item.caption && <p className="text-[10px] text-[#626B75] line-clamp-1">{item.caption}</p>}
                         </div>
                         <button
                           onClick={() => handleDeleteGallery(item.id)}
-                          className="p-1.5 text-[#B9C0C9] hover:text-red-400"
+                          className="p-1.5 text-[#626B75] hover:text-red-600"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1058,45 +1058,45 @@ export const AdminDashboardPage: React.FC = () => {
           {/* ============================================================== */}
           {activeTab === 'services' && (
             <div className="space-y-8">
-              <div className="pb-6 border-b border-white/[0.08]">
-                <h2 className="text-2xl font-bold tracking-tight text-[#F5F5F2]">Services Disciplines</h2>
-                <p className="text-xs text-[#7A838E]">Core sectors offered to mining and infrastructure clients.</p>
+              <div className="pb-6 border-b border-[#E5E7EB]">
+                <h2 className="text-2xl font-bold tracking-tight text-[#171717]">Services Disciplines</h2>
+                <p className="text-xs text-[#626B75]">Core sectors offered to mining and infrastructure clients.</p>
               </div>
 
               {editingService ? (
-                <div className="p-8 bg-[#171A20] border border-white/10 space-y-6 max-w-2xl">
-                  <h3 className="text-lg font-bold text-[#F5F5F2]">Edit Service Sector</h3>
+                <div className="p-8 bg-white border border-[#E5E7EB] shadow-card space-y-6 max-w-2xl">
+                  <h3 className="text-lg font-bold text-[#171717]">Edit Service Sector</h3>
                   <form onSubmit={handleSaveService} className="space-y-4">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Title</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Title</label>
                       <input
                         type="text"
                         required
                         value={editingService.title || ''}
                         onChange={(e) => setEditingService({ ...editingService, title: e.target.value })}
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Short Description</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Short Description</label>
                       <textarea
                         rows={3}
                         required
                         value={editingService.description || ''}
                         onChange={(e) => setEditingService({ ...editingService, description: e.target.value })}
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Detailed Technical Scope</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Detailed Technical Scope</label>
                       <textarea
                         rows={4}
                         value={editingService.details || ''}
                         onChange={(e) => setEditingService({ ...editingService, details: e.target.value })}
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
-                    <div className="flex gap-4 pt-4 border-t border-white/10">
+                    <div className="flex gap-4 pt-4 border-t border-[#E5E7EB]">
                       <button type="submit" className="btn-primary text-xs">Save Service</button>
                       <button type="button" onClick={() => setEditingService(null)} className="btn-secondary text-xs">Cancel</button>
                     </div>
@@ -1105,19 +1105,19 @@ export const AdminDashboardPage: React.FC = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {services.map((service) => (
-                    <div key={service.id} className="p-6 bg-[#171A20] border border-white/10 flex flex-col justify-between">
+                    <div key={service.id} className="p-6 bg-white border border-[#E5E7EB] shadow-card flex flex-col justify-between">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xl font-bold text-[#FF6B18] font-mono">{service.order_num}</span>
                           <button
                             onClick={() => setEditingService(service)}
-                            className="p-1.5 text-[#B9C0C9] hover:text-[#FF6B18]"
+                            className="p-1.5 text-[#626B75] hover:text-[#FF6B18]"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                         </div>
-                        <h4 className="text-base font-bold text-[#F5F5F2]">{service.title}</h4>
-                        <p className="text-xs text-[#7A838E] leading-relaxed">{service.description}</p>
+                        <h4 className="text-base font-bold text-[#171717]">{service.title}</h4>
+                        <p className="text-xs text-[#626B75] leading-relaxed">{service.description}</p>
                       </div>
                     </div>
                   ))}
@@ -1131,10 +1131,10 @@ export const AdminDashboardPage: React.FC = () => {
           {/* ============================================================== */}
           {activeTab === 'news' && (
             <div className="space-y-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight text-[#F5F5F2]">News & Releases</h2>
-                  <p className="text-xs text-[#7A838E]">Publish corporate updates, fleet expansion stories, and safety protocols.</p>
+                  <h2 className="text-2xl font-bold tracking-tight text-[#171717]">News & Releases</h2>
+                  <p className="text-xs text-[#626B75]">Publish corporate updates, fleet expansion stories, and safety protocols.</p>
                 </div>
                 {!editingNews && (
                   <button
@@ -1157,49 +1157,49 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {editingNews ? (
-                <div className="p-8 bg-[#171A20] border border-white/10 space-y-6 max-w-2xl">
-                  <h3 className="text-lg font-bold text-[#F5F5F2]">{editingNews.id ? 'Edit Article' : 'Draft New Article'}</h3>
+                <div className="p-8 bg-white border border-[#E5E7EB] shadow-card space-y-6 max-w-2xl">
+                  <h3 className="text-lg font-bold text-[#171717]">{editingNews.id ? 'Edit Article' : 'Draft New Article'}</h3>
                   <form onSubmit={handleSaveNews} className="space-y-4">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Article Title *</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Article Title *</label>
                       <input
                         type="text"
                         required
                         value={editingNews.title || ''}
                         onChange={(e) => setEditingNews({ ...editingNews, title: e.target.value })}
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Category Tag</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Category Tag</label>
                       <input
                         type="text"
                         value={editingNews.category || ''}
                         onChange={(e) => setEditingNews({ ...editingNews, category: e.target.value })}
                         placeholder="Fleet Expansion, Safety, etc."
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Excerpt Summary</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Excerpt Summary</label>
                       <textarea
                         rows={2}
                         value={editingNews.excerpt || ''}
                         onChange={(e) => setEditingNews({ ...editingNews, excerpt: e.target.value })}
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold uppercase text-[#B9C0C9]">Full Article Content *</label>
+                      <label className="text-[11px] font-bold uppercase text-[#626B75]">Full Article Content *</label>
                       <textarea
                         rows={6}
                         required
                         value={editingNews.content || ''}
                         onChange={(e) => setEditingNews({ ...editingNews, content: e.target.value })}
-                        className="w-full bg-[#111318] border border-white/10 px-4 py-2 text-xs text-[#F5F5F2]"
+                        className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
                       />
                     </div>
-                    <div className="flex gap-4 pt-4 border-t border-white/10">
+                    <div className="flex gap-4 pt-4 border-t border-[#E5E7EB]">
                       <button type="submit" className="btn-primary text-xs">Publish Article</button>
                       <button type="button" onClick={() => setEditingNews(null)} className="btn-secondary text-xs">Cancel</button>
                     </div>
@@ -1208,17 +1208,17 @@ export const AdminDashboardPage: React.FC = () => {
               ) : (
                 <div className="space-y-4">
                   {news.map((item) => (
-                    <div key={item.id} className="p-6 bg-[#171A20] border border-white/10 flex items-center justify-between">
+                    <div key={item.id} className="p-6 bg-white border border-[#E5E7EB] shadow-card flex items-center justify-between">
                       <div className="space-y-1 max-w-2xl">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF6B18]">{item.category}</span>
-                        <h4 className="text-base font-bold text-[#F5F5F2]">{item.title}</h4>
-                        <p className="text-xs text-[#7A838E] line-clamp-1">{item.excerpt}</p>
+                        <h4 className="text-base font-bold text-[#171717]">{item.title}</h4>
+                        <p className="text-xs text-[#626B75] line-clamp-1">{item.excerpt}</p>
                       </div>
                       <div className="flex items-center gap-3">
-                        <button onClick={() => setEditingNews(item)} className="p-2 text-[#B9C0C9] hover:text-[#FF6B18]">
+                        <button onClick={() => setEditingNews(item)} className="p-2 text-[#626B75] hover:text-[#FF6B18]">
                           <Edit2 className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDeleteNews(item.id)} className="p-2 text-[#B9C0C9] hover:text-red-400">
+                        <button onClick={() => handleDeleteNews(item.id)} className="p-2 text-[#626B75] hover:text-red-600">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -1234,22 +1234,22 @@ export const AdminDashboardPage: React.FC = () => {
           {/* ============================================================== */}
           {activeTab === 'enquiries' && (
             <div className="space-y-8">
-              <div className="pb-6 border-b border-white/[0.08]">
-                <h2 className="text-2xl font-bold tracking-tight text-[#F5F5F2]">Client Enquiries & Quote Requests</h2>
-                <p className="text-xs text-[#7A838E]">
+              <div className="pb-6 border-b border-[#E5E7EB]">
+                <h2 className="text-2xl font-bold tracking-tight text-[#171717]">Client Enquiries & Quote Requests</h2>
+                <p className="text-xs text-[#626B75]">
                   Private tender requests and client specifications submitted via the website contact form.
                 </p>
               </div>
 
               {enquiries.length === 0 ? (
-                <div className="p-16 text-center bg-[#171A20] border border-white/10">
-                  <Inbox className="w-8 h-8 text-[#7A838E] mx-auto mb-3" />
-                  <p className="text-sm font-semibold text-[#F5F5F2]">No enquiries received yet.</p>
+                <div className="p-16 text-center bg-white border border-[#E5E7EB] shadow-card">
+                  <Inbox className="w-8 h-8 text-[#9CA3AF] mx-auto mb-3" />
+                  <p className="text-sm font-semibold text-[#171717]">No enquiries received yet.</p>
                 </div>
               ) : (
-                <div className="bg-[#171A20] border border-white/10 overflow-x-auto">
+                <div className="bg-white border border-[#E5E7EB] shadow-card overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#111318] border-b border-white/10 text-[10px] uppercase tracking-wider text-[#7A838E]">
+                    <thead className="bg-[#F5F6F8] border-b border-[#E5E7EB] text-[10px] uppercase tracking-wider text-[#626B75]">
                       <tr>
                         <th className="p-4">Date</th>
                         <th className="p-4">Client Name</th>
@@ -1259,26 +1259,26 @@ export const AdminDashboardPage: React.FC = () => {
                         <th className="p-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.06]">
+                    <tbody className="divide-y divide-[#E5E7EB]">
                       {enquiries.map((enq) => (
-                        <tr key={enq.id} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="p-4 text-[#7A838E] whitespace-nowrap">
+                        <tr key={enq.id} className="hover:bg-[#F5F6F8]/70 transition-colors">
+                          <td className="p-4 text-[#626B75] whitespace-nowrap">
                             {new Date(enq.created_at).toLocaleDateString()}
                           </td>
-                          <td className="p-4 font-bold text-[#F5F5F2]">
+                          <td className="p-4 font-bold text-[#171717]">
                             {enq.name}
-                            {enq.company && <span className="block text-[11px] font-normal text-[#7A838E]">{enq.company}</span>}
+                            {enq.company && <span className="block text-[11px] font-normal text-[#626B75]">{enq.company}</span>}
                           </td>
-                          <td className="p-4 text-[#B9C0C9]">
+                          <td className="p-4 text-[#626B75]">
                             <div>{enq.email}</div>
-                            {enq.phone && <div className="text-[#7A838E]">{enq.phone}</div>}
+                            {enq.phone && <div className="text-[#626B75]">{enq.phone}</div>}
                           </td>
                           <td className="p-4 text-[#FF6B18] font-semibold">{enq.service}</td>
                           <td className="p-4">
                             <select
                               value={enq.status}
                               onChange={(e) => handleStatusChange(enq.id, e.target.value as any)}
-                              className="bg-[#111318] border border-white/10 text-[10px] uppercase font-bold tracking-wider px-2 py-1 text-[#F5F5F2] focus:outline-none"
+                              className="bg-[#F5F6F8] border border-[#E5E7EB] text-[10px] uppercase font-bold tracking-wider px-2 py-1 text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                             >
                               <option value="new">New</option>
                               <option value="in_review">In Review</option>
@@ -1289,13 +1289,13 @@ export const AdminDashboardPage: React.FC = () => {
                           <td className="p-4 text-right space-x-2 whitespace-nowrap">
                             <button
                               onClick={() => setViewingEnquiry(enq)}
-                              className="px-2.5 py-1 text-[11px] font-semibold bg-white/[0.04] border border-white/10 text-[#F5F5F2] hover:border-[#FF6B18]"
+                              className="px-2.5 py-1 text-[11px] font-semibold bg-[#F5F6F8] border border-[#E5E7EB] text-[#171717] hover:border-[#FF6B18] hover:text-[#FF6B18]"
                             >
                               View Scope
                             </button>
                             <button
                               onClick={() => handleDeleteEnquiry(enq.id)}
-                              className="p-1.5 text-[#B9C0C9] hover:text-red-400"
+                              className="p-1.5 text-[#626B75] hover:text-red-600"
                               title="Delete"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1311,47 +1311,47 @@ export const AdminDashboardPage: React.FC = () => {
               {/* View Scope Modal */}
               {viewingEnquiry && (
                 <div
-                  className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+                  className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
                   onClick={() => setViewingEnquiry(null)}
                 >
                   <div
-                    className="bg-[#171A20] border border-white/10 p-8 max-w-xl w-full space-y-5"
+                    className="bg-white border border-[#E5E7EB] shadow-2xl p-8 max-w-xl w-full space-y-5"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <h3 className="text-lg font-bold text-[#F5F5F2]">Client Enquiry Specifications</h3>
-                      <button onClick={() => setViewingEnquiry(null)} className="text-[#B9C0C9] hover:text-white">
+                    <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+                      <h3 className="text-lg font-bold text-[#171717]">Client Enquiry Specifications</h3>
+                      <button onClick={() => setViewingEnquiry(null)} className="text-[#626B75] hover:text-[#171717]">
                         <X className="w-5 h-5" />
                       </button>
                     </div>
 
                     <div className="space-y-3 text-xs">
-                      <div className="grid grid-cols-2 gap-4 p-4 bg-[#111318]">
+                      <div className="grid grid-cols-2 gap-4 p-4 bg-[#F5F6F8] border border-[#E5E7EB]">
                         <div>
-                          <span className="text-[10px] uppercase text-[#7A838E] block">Client Name</span>
-                          <span className="font-bold text-[#F5F5F2]">{viewingEnquiry.name}</span>
+                          <span className="text-[10px] uppercase text-[#626B75] block">Client Name</span>
+                          <span className="font-bold text-[#171717]">{viewingEnquiry.name}</span>
                         </div>
                         <div>
-                          <span className="text-[10px] uppercase text-[#7A838E] block">Company</span>
-                          <span className="font-bold text-[#F5F5F2]">{viewingEnquiry.company || '—'}</span>
+                          <span className="text-[10px] uppercase text-[#626B75] block">Company</span>
+                          <span className="font-bold text-[#171717]">{viewingEnquiry.company || '—'}</span>
                         </div>
                         <div>
-                          <span className="text-[10px] uppercase text-[#7A838E] block">Email</span>
+                          <span className="text-[10px] uppercase text-[#626B75] block">Email</span>
                           <a href={`mailto:${viewingEnquiry.email}`} className="text-[#FF6B18] underline">
                             {viewingEnquiry.email}
                           </a>
                         </div>
                         <div>
-                          <span className="text-[10px] uppercase text-[#7A838E] block">Phone / WhatsApp</span>
-                          <span className="text-[#F5F5F2]">{viewingEnquiry.phone || '—'}</span>
+                          <span className="text-[10px] uppercase text-[#626B75] block">Phone / WhatsApp</span>
+                          <span className="text-[#171717]">{viewingEnquiry.phone || '—'}</span>
                         </div>
                       </div>
 
-                      <div className="p-4 bg-[#111318] space-y-2">
+                      <div className="p-4 bg-[#F5F6F8] border border-[#E5E7EB] space-y-2">
                         <span className="text-[10px] uppercase text-[#FF6B18] font-bold block">
                           Submitted Project Scope & Requirements:
                         </span>
-                        <p className="text-[#F5F5F2] leading-relaxed whitespace-pre-wrap">
+                        <p className="text-[#171717] leading-relaxed whitespace-pre-wrap">
                           {viewingEnquiry.message}
                         </p>
                       </div>
@@ -1382,24 +1382,24 @@ export const AdminDashboardPage: React.FC = () => {
           {/* ============================================================== */}
           {activeTab === 'activity' && (
             <div className="space-y-8">
-              <div className="pb-6 border-b border-white/[0.08]">
-                <h2 className="text-2xl font-bold tracking-tight text-[#F5F5F2]">Administrative Activity & Audit Log</h2>
-                <p className="text-xs text-[#7A838E]">
+              <div className="pb-6 border-b border-[#E5E7EB]">
+                <h2 className="text-2xl font-bold tracking-tight text-[#171717]">Administrative Activity & Audit Log</h2>
+                <p className="text-xs text-[#626B75]">
                   Immutable ledger of changes, creations and deletions performed on the system.
                 </p>
               </div>
 
-              <div className="bg-[#171A20] border border-white/10 divide-y divide-white/[0.06]">
+              <div className="bg-white border border-[#E5E7EB] shadow-card divide-y divide-[#E5E7EB]">
                 {auditLogs.map((log) => (
                   <div key={log.id} className="p-4 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-3">
-                      <span className="px-2 py-0.5 bg-[#111318] border border-white/10 text-[10px] font-mono text-[#FF6B18]">
+                      <span className="px-2 py-0.5 bg-[#F5F6F8] border border-[#E5E7EB] text-[10px] font-mono text-[#FF6B18]">
                         {log.action}
                       </span>
-                      <span className="font-semibold text-[#F5F5F2]">{log.entity}</span>
-                      {log.entity_id && <span className="text-[#7A838E]">({log.entity_id})</span>}
+                      <span className="font-semibold text-[#171717]">{log.entity}</span>
+                      {log.entity_id && <span className="text-[#626B75]">({log.entity_id})</span>}
                     </div>
-                    <span className="text-[#7A838E] text-[11px]">
+                    <span className="text-[#626B75] text-[11px]">
                       {new Date(log.created_at).toLocaleString()}
                     </span>
                   </div>

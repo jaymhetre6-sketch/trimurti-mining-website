@@ -16,10 +16,10 @@ export const GalleryPreview: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-24 md:py-32 bg-[#111318] text-[#F5F5F2] relative">
+    <section className="py-24 md:py-32 bg-[#F5F6F8] text-[#171717] relative">
       <div className="max-w-7xl mx-auto px-6 md:px-10">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-white/[0.08]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-[#E5E7EB]">
           <div className="max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B18]" />
@@ -32,7 +32,7 @@ export const GalleryPreview: React.FC = () => {
               <span className="italic font-light text-[#FF6B18]">field view.</span>
             </h2>
           </div>
-          <p className="text-sm md:text-base text-[#B9C0C9] max-w-md font-light leading-relaxed">
+          <p className="text-sm md:text-base text-[#626B75] max-w-md font-light leading-relaxed">
             A visual documentation of high-tonnage mining machinery, heavy earthmoving equipment, and active infrastructure works.
           </p>
         </div>
@@ -47,43 +47,43 @@ export const GalleryPreview: React.FC = () => {
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.6, delay: (idx % 3) * 0.08 }}
               onClick={() => setActiveMedia(item)}
-              className="group relative h-72 bg-[#171A20] border border-white/[0.08] overflow-hidden cursor-pointer"
+              className="group bg-white border border-[#E5E7EB] overflow-hidden cursor-pointer shadow-card hover:border-[#FF6B18]/60 hover:shadow-elevated transition-all flex flex-col justify-between"
             >
-              <MediaRenderer
-                src={item.image_url}
-                alt={item.title}
-                mediaType={item.media_type}
-                mode="thumbnail"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/30 to-transparent opacity-80 group-hover:opacity-60 transition-opacity pointer-events-none" />
+              <div className="relative aspect-[4/3] w-full bg-[#F5F6F8] border-b border-[#E5E7EB] overflow-hidden flex items-center justify-center p-2">
+                <MediaRenderer
+                  src={item.image_url}
+                  alt={item.title}
+                  mediaType={item.media_type}
+                  mode="thumbnail"
+                  className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+                />
 
-              {/* Tag & Title */}
-              <div className="absolute top-4 left-4 flex items-center gap-1.5">
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 bg-[#111318]/80 backdrop-blur-md border border-white/10 text-[#FF6B18]">
-                  {item.category}
-                </span>
-                {isVideoMedia(item.image_url, item.media_type) && (
-                  <span className="text-[10px] uppercase font-black tracking-wider px-2 py-1 bg-[#FF6B18] text-[#111318]">
-                    VIDEO
+                {/* Tag & Video Badge */}
+                <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 bg-white/95 backdrop-blur-md border border-[#E5E7EB] text-[#FF6B18] shadow-card">
+                    {item.category}
                   </span>
-                )}
-              </div>
-
-              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
-                <div>
-                  <h3 className="text-sm font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors leading-tight">
-                    {item.title}
-                  </h3>
-                  {item.caption && (
-                    <p className="text-[11px] text-[#7A838E] line-clamp-1 mt-0.5">
-                      {item.caption}
-                    </p>
+                  {isVideoMedia(item.image_url, item.media_type) && (
+                    <span className="text-[10px] uppercase font-black tracking-wider px-2 py-1 bg-[#FF6B18] text-white">
+                      VIDEO
+                    </span>
                   )}
                 </div>
-                <div className="p-2 bg-white/[0.06] border border-white/10 text-[#F5F5F2] group-hover:bg-[#FF6B18] group-hover:text-white transition-colors">
+
+                <div className="absolute top-3 right-3 p-2 bg-white/95 border border-[#E5E7EB] text-[#626B75] group-hover:bg-[#FF6B18] group-hover:text-white group-hover:border-[#FF6B18] transition-colors shadow-card">
                   <Maximize2 className="w-3.5 h-3.5" />
                 </div>
+              </div>
+
+              <div className="p-4 bg-white space-y-1">
+                <h3 className="text-sm font-bold text-[#171717] group-hover:text-[#FF6B18] transition-colors leading-tight line-clamp-1">
+                  {item.title}
+                </h3>
+                {item.caption && (
+                  <p className="text-[11px] text-[#626B75] line-clamp-1">
+                    {item.caption}
+                  </p>
+                )}
               </div>
             </motion.div>
           ))}
@@ -105,22 +105,22 @@ export const GalleryPreview: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
             onClick={() => setActiveMedia(null)}
           >
             <div
-              className="relative max-w-5xl w-full max-h-[90vh] flex flex-col bg-[#171A20] border border-white/10 overflow-hidden"
+              className="relative max-w-5xl w-full max-h-[90vh] flex flex-col bg-white border border-[#E5E7EB] overflow-hidden shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 onClick={() => setActiveMedia(null)}
-                className="absolute top-4 right-4 z-10 p-2 bg-black/60 text-white hover:text-[#FF6B18] border border-white/20 transition-colors"
+                className="absolute top-4 right-4 z-10 p-2 bg-white/95 text-[#626B75] hover:text-[#FF6B18] border border-[#E5E7EB] shadow-card transition-colors"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="relative h-[65vh] bg-black flex items-center justify-center">
+              <div className="relative h-[65vh] bg-[#F5F6F8] flex items-center justify-center p-2 sm:p-4">
                 <MediaRenderer
                   src={activeMedia.image_url}
                   alt={activeMedia.title}
@@ -130,19 +130,19 @@ export const GalleryPreview: React.FC = () => {
                   className={
                     detectMediaKind(activeMedia.image_url, activeMedia.media_type) === 'embed'
                       ? 'w-full h-full'
-                      : 'w-full h-full object-contain'
+                      : 'max-w-full max-h-full object-contain'
                   }
                 />
               </div>
 
-              <div className="p-6 bg-[#171A20] border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="p-6 bg-white border-t border-[#E5E7EB] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF6B18]">
                     {activeMedia.category}
                   </span>
-                  <h3 className="text-lg font-bold text-[#F5F5F2]">{activeMedia.title}</h3>
+                  <h3 className="text-lg font-bold text-[#171717]">{activeMedia.title}</h3>
                   {activeMedia.caption && (
-                    <p className="text-xs text-[#B9C0C9] mt-1">{activeMedia.caption}</p>
+                    <p className="text-xs text-[#626B75] mt-1">{activeMedia.caption}</p>
                   )}
                 </div>
                 <Link

@@ -13,12 +13,12 @@ export const Hero: React.FC = () => {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-between pt-32 pb-12 px-6 md:px-10 overflow-hidden bg-[#111318]">
-      {/* Background Image with Cinematic Overlay & Framer Motion Parallax Mask */}
+    <section className="relative min-h-screen flex flex-col justify-between pt-32 pb-12 px-6 md:px-10 overflow-hidden bg-white text-[#171717] border-b border-[#E5E7EB]">
+      {/* Decorative Background Image with Light Corporate Gradient Overlay */}
       <motion.div
-        initial={{ scale: 1.08, opacity: 0 }}
+        initial={{ scale: 1.06, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
         className="absolute inset-0 z-0 overflow-hidden"
       >
         <img
@@ -26,12 +26,13 @@ export const Hero: React.FC = () => {
           alt="TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED open-cast mining operations in Maharashtra"
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover opacity-55 md:opacity-75"
         />
-        {/* Layered cinematic gradients */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/70 to-[#111318]/40" />
-        <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#111318]/60 to-[#111318]/90" />
-        <div className="absolute inset-0 bg-grid-pattern opacity-30" />
+        {/* Clean light corporate veils for AAA text contrast on white */}
+        <div className="absolute inset-0 bg-white/75 md:bg-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-white/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/85 via-transparent to-white" />
+        <div className="absolute inset-0 bg-grid-pattern opacity-40" />
       </motion.div>
 
       {/* Main Hero Content */}
@@ -42,10 +43,10 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-white/[0.06] border border-white/10 backdrop-blur-md"
+            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-[#F5F6F8] border border-[#E5E7EB] shadow-card"
           >
             <span className="w-2 h-2 rounded-full bg-[#FF6B18] animate-pulse" />
-            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#F5F5F2]">
+            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#171717]">
               Built for Demanding Ground
             </span>
           </motion.div>
@@ -55,14 +56,14 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black text-[#F5F5F2] tracking-tight leading-[1.04]"
+            className="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black text-[#171717] tracking-tight leading-[1.04]"
           >
             <span className="block text-xs sm:text-sm font-bold tracking-[0.22em] text-[#FF6B18] uppercase mb-3">
               TRIMURTI MINING AND INFRASTRUCTURE PRIVATE LIMITED
             </span>
             Building <br />
             Infrastructure.{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B18] via-[#FF8A3D] to-[#FFA768]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B18] via-[#E55807] to-[#FF8A3D]">
               Powering Progress.
             </span>
           </motion.h1>
@@ -72,7 +73,7 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.35 }}
-            className="text-base sm:text-lg md:text-xl text-[#B9C0C9] max-w-2xl font-light leading-relaxed pt-2"
+            className="text-base sm:text-lg md:text-xl text-[#626B75] max-w-2xl font-normal leading-relaxed pt-2"
           >
             Trimurti Mining and Infrastructure is a mining and infrastructure company in Maharashtra delivering mining services, infrastructure development, bulk earthwork, civil construction, and heavy fleet haulage.
           </motion.p>
@@ -94,17 +95,17 @@ export const Hero: React.FC = () => {
 
             <Link
               to="/contact"
-              className="btn-secondary text-xs tracking-wider group"
+              className="btn-secondary text-xs tracking-wider shadow-card"
             >
               Start a Conversation
-              <ArrowUpRight className="w-3.5 h-3.5 ml-1 text-[#FF6B18] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="w-3.5 h-3.5 ml-1 text-[#FF6B18]" />
             </Link>
 
             <a
               href={BRAND_INFO.whatsappUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/30 border border-emerald-500/20 hover:bg-emerald-900/40 transition-colors"
+              className="hidden sm:inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors"
             >
               <span>WhatsApp Direct</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -114,42 +115,42 @@ export const Hero: React.FC = () => {
       </div>
 
       {/* Hero Foot: Metrics & Scroll Prompt */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full pt-8 border-t border-white/[0.08]">
+      <div className="relative z-10 max-w-7xl mx-auto w-full pt-8 border-t border-[#E5E7EB]">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-center">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-white/[0.04] border border-white/10 text-[#FF6B18]">
+            <div className="p-2.5 bg-[#F5F6F8] border border-[#E5E7EB] text-[#FF6B18]">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#F5F5F2]">100% Safety</p>
-              <p className="text-[11px] text-[#7A838E]">Zero-Harm Protocol</p>
+              <p className="text-sm font-bold text-[#171717]">100% Safety</p>
+              <p className="text-[11px] text-[#626B75]">Zero-Harm Protocol</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-white/[0.04] border border-white/10 text-[#FF6B18]">
+            <div className="p-2.5 bg-[#F5F6F8] border border-[#E5E7EB] text-[#FF6B18]">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#F5F5F2]">24/7 Operations</p>
-              <p className="text-[11px] text-[#7A838E]">Continuous Logistics</p>
+              <p className="text-sm font-bold text-[#171717]">24/7 Operations</p>
+              <p className="text-[11px] text-[#626B75]">Continuous Logistics</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-white/[0.04] border border-white/10 text-[#FF6B18]">
+            <div className="p-2.5 bg-[#F5F6F8] border border-[#E5E7EB] text-[#FF6B18]">
               <Hammer className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#F5F5F2]">Heavy Machinery</p>
-              <p className="text-[11px] text-[#7A838E]">Excavators & Tippers</p>
+              <p className="text-sm font-bold text-[#171717]">Heavy Machinery</p>
+              <p className="text-[11px] text-[#626B75]">Excavators &amp; Tippers</p>
             </div>
           </div>
 
           <div className="flex items-center justify-start md:justify-end">
             <button
               onClick={scrollToExplore}
-              className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#B9C0C9] hover:text-[#FF6B18] transition-colors uppercase"
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#626B75] hover:text-[#FF6B18] transition-colors uppercase"
             >
               <span>Scroll to explore</span>
               <ArrowDown className="w-3.5 h-3.5 animate-bounce text-[#FF6B18]" />

@@ -314,7 +314,7 @@ export const CinematicLoader: React.FC<CinematicLoaderProps> = ({ onComplete }) 
               <span className="absolute -bottom-px -right-px w-2.5 h-2.5 border-b-2 border-r-2 border-[#FF6B18]" />
 
               <div className="w-14 h-14 sm:w-16 sm:h-16">
-                <BrandMark />
+                <BrandMark ridgeClassName="stroke-[#B9C0C9]" />
               </div>
             </motion.div>
 

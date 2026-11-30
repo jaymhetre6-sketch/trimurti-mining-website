@@ -29,7 +29,7 @@ const ScrollToTop: React.FC = () => {
 // Layout wrapper for public pages with standard header and footer
 const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <div className="flex flex-col min-h-screen bg-[#111318] text-[#F5F5F2]">
+    <div className="flex flex-col min-h-screen bg-white text-[#171717]">
       <Navbar />
       <div className="flex-1">{children}</div>
       <Footer />
@@ -125,9 +125,9 @@ export const App: React.FC = () => {
           path="*"
           element={
             <PublicLayout>
-              <div className="pt-40 pb-24 text-center">
+              <div className="pt-40 pb-24 text-center bg-white text-[#171717]">
                 <h1 className="text-4xl font-black text-[#FF6B18]">404</h1>
-                <p className="text-sm text-[#7A838E] mt-2 mb-6">The requested page does not exist.</p>
+                <p className="text-sm text-[#626B75] mt-2 mb-6">The requested page does not exist.</p>
                 <Link to="/" className="btn-primary text-xs">Return Home</Link>
               </div>
             </PublicLayout>

@@ -26,9 +26,9 @@ export const NewsPage: React.FC = () => {
   };
 
   return (
-    <div className="pt-32 pb-24 bg-[#111318] text-[#F5F5F2] min-h-screen">
+    <div className="pt-32 pb-24 bg-white text-[#171717] min-h-screen">
       {/* Page Header */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-12 border-b border-white/[0.08]">
+      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-12 border-b border-[#E5E7EB]">
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B18]" />
@@ -40,7 +40,7 @@ export const NewsPage: React.FC = () => {
             News & <br />
             <span className="text-[#FF6B18]">announcements.</span>
           </h1>
-          <p className="text-base sm:text-lg text-[#B9C0C9] font-light leading-relaxed pt-2">
+          <p className="text-base sm:text-lg text-[#626B75] font-light leading-relaxed pt-2">
             Stay informed on our fleet inductions, safety milestones, technical capabilities and regional project accomplishments.
           </p>
         </div>
@@ -55,20 +55,19 @@ export const NewsPage: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: idx * 0.08 }}
-              className="group bg-[#171A20] border border-white/10 overflow-hidden flex flex-col justify-between"
+              className="group bg-white border border-[#E5E7EB] shadow-card overflow-hidden flex flex-col justify-between"
             >
               {item.cover_url && (
-                <div className="relative h-64 overflow-hidden">
+                <div className="relative h-64 overflow-hidden bg-[#F5F6F8] border-b border-[#E5E7EB] flex items-center justify-center p-2">
                   <img
                     src={item.cover_url}
                     alt={item.title}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#171A20] via-transparent to-transparent opacity-80" />
                   {item.category && (
-                    <div className="absolute top-4 left-4">
-                      <span className="px-2.5 py-1 bg-[#111318]/90 text-[10px] font-bold uppercase tracking-wider text-[#FF6B18] border border-white/10">
+                    <div className="absolute top-3 left-3">
+                      <span className="px-2.5 py-1 bg-white/95 text-[10px] font-bold uppercase tracking-wider text-[#FF6B18] border border-[#E5E7EB] shadow-card">
                         {item.category}
                       </span>
                     </div>
@@ -78,24 +77,24 @@ export const NewsPage: React.FC = () => {
 
               <div className="p-8 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs text-[#7A838E]">
+                  <div className="flex items-center gap-2 text-xs text-[#626B75]">
                     <Calendar className="w-3.5 h-3.5 text-[#FF6B18]" />
                     <span>{formatDate(item.published_at)}</span>
                   </div>
 
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5F2] group-hover:text-[#FF6B18] transition-colors leading-snug">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#171717] group-hover:text-[#FF6B18] transition-colors leading-snug">
                     {item.title}
                   </h2>
 
-                  <p className="text-xs sm:text-sm text-[#7A838E] leading-relaxed line-clamp-3">
+                  <p className="text-xs sm:text-sm text-[#626B75] leading-relaxed line-clamp-3">
                     {item.excerpt || item.content}
                   </p>
                 </div>
 
-                <div className="pt-6 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold">
+                <div className="pt-6 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-semibold">
                   <button
                     onClick={() => setActiveArticle(item)}
-                    className="inline-flex items-center gap-1.5 text-[#FF6B18] hover:text-white transition-colors uppercase tracking-wider font-bold"
+                    className="inline-flex items-center gap-1.5 text-[#FF6B18] hover:text-[#171717] transition-colors uppercase tracking-wider font-bold"
                   >
                     <span>Read Full Disclosure</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -114,16 +113,16 @@ export const NewsPage: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
             onClick={() => setActiveArticle(null)}
           >
             <div
-              className="relative max-w-3xl w-full max-h-[85vh] bg-[#171A20] border border-white/10 overflow-y-auto p-8 sm:p-10 space-y-6"
+              className="relative max-w-3xl w-full max-h-[85vh] bg-white border border-[#E5E7EB] shadow-2xl overflow-y-auto p-8 sm:p-10 space-y-6"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 onClick={() => setActiveArticle(null)}
-                className="absolute top-5 right-5 p-2 bg-[#111318] text-white hover:text-[#FF6B18] border border-white/10 transition-colors"
+                className="absolute top-5 right-5 p-2 bg-[#F5F6F8] text-[#626B75] hover:text-[#FF6B18] border border-[#E5E7EB] transition-colors"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -134,34 +133,34 @@ export const NewsPage: React.FC = () => {
                   <Calendar className="w-3.5 h-3.5" />
                   <span>{formatDate(activeArticle.published_at)}</span>
                   {activeArticle.category && (
-                    <span className="ml-2 px-2 py-0.5 bg-white/[0.04] text-[10px] uppercase font-bold text-[#B9C0C9]">
+                    <span className="ml-2 px-2 py-0.5 bg-[#F5F6F8] text-[10px] uppercase font-bold text-[#626B75] border border-[#E5E7EB]">
                       {activeArticle.category}
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-black text-[#F5F5F2] leading-snug">
+                <h2 className="text-2xl sm:text-3xl font-black text-[#171717] leading-snug">
                   {activeArticle.title}
                 </h2>
               </div>
 
               {activeArticle.cover_url && (
-                <div className="h-64 sm:h-80 overflow-hidden border border-white/10">
+                <div className="h-64 sm:h-80 overflow-hidden bg-[#F5F6F8] border border-[#E5E7EB] flex items-center justify-center p-2">
                   <img
                     src={activeArticle.cover_url}
                     alt={activeArticle.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               )}
 
-              <div className="text-sm sm:text-base text-[#B9C0C9] leading-relaxed space-y-4">
-                <p className="font-semibold text-[#F5F5F2]">{activeArticle.excerpt}</p>
+              <div className="text-sm sm:text-base text-[#626B75] leading-relaxed space-y-4">
+                <p className="font-semibold text-[#171717]">{activeArticle.excerpt}</p>
                 <p className="whitespace-pre-line">{activeArticle.content}</p>
               </div>
 
-              <div className="pt-6 border-t border-white/10 flex items-center justify-between">
-                <span className="text-xs text-[#7A838E]">
+              <div className="pt-6 border-t border-[#E5E7EB] flex items-center justify-between">
+                <span className="text-xs text-[#626B75]">
                   Issued by Trimurti Mining & Infrastructure Communications Office
                 </span>
                 <button

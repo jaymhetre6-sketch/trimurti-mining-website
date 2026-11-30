@@ -21,7 +21,7 @@ export const MediaRenderer: React.FC<MediaRendererProps> = ({
   alt = '',
   mediaType,
   mode = 'thumbnail',
-  className = 'w-full h-full object-cover',
+  className = 'w-full h-full object-contain',
   showVideoBadge = true,
   controls = true,
   autoPlay = false,
@@ -71,7 +71,7 @@ export const MediaRenderer: React.FC<MediaRendererProps> = ({
   const ytThumb = kind === 'embed' ? getVideoThumbnailUrl(src) : null;
 
   return (
-    <div className="relative w-full h-full bg-[#0E1015] overflow-hidden">
+    <div className="relative w-full h-full bg-[#F5F6F8] overflow-hidden">
       {kind === 'video' ? (
         <video
           src={src}
@@ -83,7 +83,7 @@ export const MediaRenderer: React.FC<MediaRendererProps> = ({
       ) : ytThumb ? (
         <img src={ytThumb} alt={alt} loading="lazy" decoding="async" className={className} />
       ) : (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-[#14171D] text-[#7A838E] gap-2">
+        <div className="w-full h-full flex flex-col items-center justify-center bg-[#F5F6F8] text-[#626B75] gap-2">
           <Film className="w-8 h-8 text-[#FF6B18]/70" />
           <span className="text-[10px] font-bold uppercase tracking-wider">Video Stream</span>
         </div>
@@ -91,7 +91,7 @@ export const MediaRenderer: React.FC<MediaRendererProps> = ({
 
       {showVideoBadge && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span className="w-11 h-11 rounded-full bg-black/75 border border-[#FF6B18] text-white flex items-center justify-center shadow-lg">
+          <span className="w-11 h-11 rounded-full bg-white/95 border border-[#FF6B18] text-[#171717] flex items-center justify-center shadow-lg">
             <Play className="w-4 h-4 fill-[#FF6B18] text-[#FF6B18] ml-0.5" />
           </span>
         </div>

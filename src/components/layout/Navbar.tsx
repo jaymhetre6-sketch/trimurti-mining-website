@@ -22,7 +22,6 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
@@ -42,8 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? 'glass-header h-20 shadow-2xl'
-            : 'bg-gradient-to-b from-[#111318]/90 via-[#111318]/40 to-transparent h-24 border-b border-white/[0.06]'
+            ? 'glass-header h-20'
+            : 'bg-white/95 backdrop-blur-md h-24 border-b border-[#E5E7EB]'
         }`}
       >
         <div className="max-w-7xl mx-auto h-full px-6 md:px-10 flex items-center justify-between">
@@ -62,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
                     className={`relative text-xs font-semibold tracking-wider uppercase transition-colors duration-200 py-1 ${
                       isActive
                         ? 'text-[#FF6B18]'
-                        : 'text-[#F5F5F2]/80 hover:text-[#F5F5F2]'
+                        : 'text-[#626B75] hover:text-[#171717]'
                     }`}
                   >
                     {item.label}
@@ -83,7 +82,6 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
           <div className="hidden md:flex items-center gap-3.5">
             {!isAdmin ? (
               <>
-                {/* Request Quote Button */}
                 <Link
                   to="/contact"
                   className="btn-primary text-[11px] py-2.5 px-4 font-bold tracking-wider"
@@ -92,11 +90,10 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
 
-                {/* Separate Admin Login Button on the Right */}
                 <Link
                   to="/admin/login"
                   title="Trimurti Portal Administration"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-[#B9C0C9] bg-white/[0.04] hover:bg-white/[0.08] hover:text-[#FF6B18] border border-white/10 transition-all duration-200"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-[#626B75] bg-[#F5F6F8] hover:bg-[#F0F1F3] hover:text-[#FF6B18] border border-[#E5E7EB] transition-all duration-200"
                 >
                   <Shield className="w-3.5 h-3.5 text-[#FF6B18]" />
                   <span>Admin Login</span>
@@ -119,14 +116,14 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
           <div className="flex md:hidden items-center gap-2">
             <Link
               to="/admin/login"
-              className="p-2 text-[#B9C0C9] hover:text-[#FF6B18] border border-white/10 bg-white/[0.04]"
+              className="p-2 text-[#626B75] hover:text-[#FF6B18] border border-[#E5E7EB] bg-[#F5F6F8]"
               aria-label="Admin Portal"
             >
               <Shield className="w-4 h-4 text-[#FF6B18]" />
             </Link>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-[#F5F5F2] hover:text-[#FF6B18] transition-colors focus:outline-none"
+              className="p-2 text-[#171717] hover:text-[#FF6B18] transition-colors focus:outline-none"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -144,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="fixed inset-0 z-40 bg-[#111318]/98 backdrop-blur-2xl flex flex-col justify-between p-8 pt-28 md:hidden"
+            className="fixed inset-0 z-40 bg-white flex flex-col justify-between p-8 pt-28 md:hidden shadow-2xl"
           >
             <div className="space-y-6">
               <p className="text-[10px] uppercase tracking-[0.25em] text-[#FF6B18] font-semibold">
@@ -164,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
                       className={`block text-2xl font-bold tracking-tight py-1 transition-colors ${
                         location.pathname === item.path
                           ? 'text-[#FF6B18]'
-                          : 'text-[#F5F5F2] hover:text-[#FF6B18]'
+                          : 'text-[#171717] hover:text-[#FF6B18]'
                       }`}
                     >
                       {item.label}
@@ -175,7 +172,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
             </div>
 
             {/* Bottom Quick Contact & Actions */}
-            <div className="border-t border-white/10 pt-6 space-y-4">
+            <div className="border-t border-[#E5E7EB] pt-6 space-y-4">
               <Link
                 to="/contact"
                 onClick={() => setMobileMenuOpen(false)}
@@ -190,14 +187,14 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
                   href={BRAND_INFO.whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-center gap-2 p-3 text-xs font-semibold bg-emerald-950/40 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-900/40"
+                  className="flex items-center justify-center gap-2 p-3 text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   WhatsApp
                 </a>
                 <a
                   href={BRAND_INFO.telUrl}
-                  className="flex items-center justify-center gap-2 p-3 text-xs font-semibold bg-white/[0.04] border border-white/10 text-[#F5F5F2] hover:text-[#FF6B18]"
+                  className="flex items-center justify-center gap-2 p-3 text-xs font-semibold bg-[#F5F6F8] border border-[#E5E7EB] text-[#171717] hover:text-[#FF6B18]"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#FF6B18]" />
                   Call Now
@@ -208,7 +205,7 @@ export const Navbar: React.FC<NavbarProps> = ({ isAdmin = false }) => {
                 <Link
                   to="/admin/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center gap-1.5 text-xs text-[#B9C0C9] hover:text-[#FF6B18]"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#626B75] hover:text-[#FF6B18]"
                 >
                   <Shield className="w-3.5 h-3.5 text-[#FF6B18]" />
                   Admin Management Login

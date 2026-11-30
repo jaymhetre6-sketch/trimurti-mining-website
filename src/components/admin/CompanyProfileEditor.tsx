@@ -201,12 +201,12 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-[#F5F5F2]">
+          <h2 className="text-2xl font-bold tracking-tight text-[#171717]">
             Company Profile &amp; Leadership Management
           </h2>
-          <p className="text-xs text-[#7A838E]">
+          <p className="text-xs text-[#626B75]">
             Updates synchronize directly to the public About Us page (`/about`).
           </p>
         </div>
@@ -222,17 +222,17 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
       </div>
 
       {/* SECTION 1: COMPANY OVERVIEW, VISION, MISSION & SAFETY */}
-      <div className="p-6 sm:p-8 bg-[#171A20] border border-white/10 space-y-6">
-        <div className="flex items-center gap-2 text-[#FF6B18] border-b border-white/10 pb-3">
+      <div className="p-6 sm:p-8 bg-white border border-[#E5E7EB] shadow-card space-y-6">
+        <div className="flex items-center gap-2 text-[#FF6B18] border-b border-[#E5E7EB] pb-3">
           <Building2 className="w-4 h-4" />
-          <h3 className="text-sm font-bold uppercase tracking-wider text-[#F5F5F2]">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-[#171717]">
             1. Company Overview, Vision &amp; Mission
           </h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
               Company Name *
             </label>
             <input
@@ -240,12 +240,12 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
               required
               value={form.companyName}
               onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-              className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
               Tagline *
             </label>
             <input
@@ -253,59 +253,59 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
               required
               value={form.tagline}
               onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-              className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
               Company Introduction
             </label>
             <textarea
               rows={3}
               value={form.introduction}
               onChange={(e) => setForm({ ...form, introduction: e.target.value })}
-              className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
               About the Company
             </label>
             <textarea
               rows={3}
               value={form.aboutCompany}
               onChange={(e) => setForm({ ...form, aboutCompany: e.target.value })}
-              className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
               Nature of Business
             </label>
             <textarea
               rows={3}
               value={form.natureOfBusiness}
               onChange={(e) => setForm({ ...form, natureOfBusiness: e.target.value })}
-              className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
               Mining and Infrastructure Activities
             </label>
             <textarea
               rows={3}
               value={form.miningAndInfraActivities}
               onChange={(e) => setForm({ ...form, miningAndInfraActivities: e.target.value })}
-              className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
             />
           </div>
         </div>
@@ -320,7 +320,7 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
               rows={3}
               value={form.vision}
               onChange={(e) => setForm({ ...form, vision: e.target.value })}
-              className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
             />
           </div>
 
@@ -332,27 +332,27 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
               rows={3}
               value={form.mission}
               onChange={(e) => setForm({ ...form, mission: e.target.value })}
-              className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+              className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
             Our Commitment to Quality and Safety
           </label>
           <textarea
             rows={3}
             value={form.qualityAndSafetyCommitment}
             onChange={(e) => setForm({ ...form, qualityAndSafetyCommitment: e.target.value })}
-            className="w-full bg-[#111318] border border-white/10 px-4 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+            className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-4 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
           />
         </div>
 
         {/* Core Values List */}
-        <div className="space-y-3 pt-2 border-t border-white/10">
+        <div className="space-y-3 pt-2 border-t border-[#E5E7EB]">
           <div className="flex items-center justify-between">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
               Core Values ({form.coreValues.length})
             </label>
             <button
@@ -367,19 +367,19 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {form.coreValues.map((cv, idx) => (
-              <div key={idx} className="p-4 bg-[#111318] border border-white/10 space-y-2">
+              <div key={idx} className="p-4 bg-[#F5F6F8] border border-[#E5E7EB] space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <input
                     type="text"
                     value={cv.title}
                     onChange={(e) => handleCoreValueChange(idx, { title: e.target.value })}
                     placeholder="Core Value Title"
-                    className="flex-1 bg-[#171A20] border border-white/10 px-3 py-1.5 text-xs font-bold text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                    className="flex-1 bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs font-bold text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                   />
                   <button
                     type="button"
                     onClick={() => handleRemoveCoreValue(idx)}
-                    className="p-1.5 text-[#7A838E] hover:text-red-400"
+                    className="p-1.5 text-[#626B75] hover:text-red-600"
                     title="Remove Value"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -390,7 +390,7 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                   value={cv.description}
                   onChange={(e) => handleCoreValueChange(idx, { description: e.target.value })}
                   placeholder="Core value description..."
-                  className="w-full bg-[#171A20] border border-white/10 px-3 py-1.5 text-xs text-[#B9C0C9] focus:outline-none focus:border-[#FF6B18]"
+                  className="w-full bg-white border border-[#E5E7EB] px-3 py-1.5 text-xs text-[#626B75] focus:outline-none focus:border-[#FF6B18]"
                 />
               </div>
             ))}
@@ -399,11 +399,11 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
       </div>
 
       {/* SECTION 2: DIRECTORS / OWNERS PROFILES & SHAREHOLDING */}
-      <div className="p-6 sm:p-8 bg-[#171A20] border border-white/10 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+      <div className="p-6 sm:p-8 bg-white border border-[#E5E7EB] shadow-card space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
           <div className="flex items-center gap-2 text-[#FF6B18]">
             <Users className="w-4 h-4" />
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#F5F5F2]">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#171717]">
               2. Meet Our Leadership (Directors &amp; Shareholding)
             </h3>
           </div>
@@ -412,8 +412,8 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
             <span
               className={`px-2.5 py-1 text-[11px] font-mono border ${
                 totalShareholding === 100
-                  ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
-                  : 'bg-amber-950/40 border-amber-500/30 text-amber-300'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-amber-50 border-amber-200 text-amber-800'
               }`}
             >
               Total Shareholding: {totalShareholding}%
@@ -430,8 +430,8 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
         </div>
 
         {totalShareholding !== 100 && (
-          <div className="p-3 bg-amber-950/30 border border-amber-500/30 text-amber-200 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+          <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
             <span>
               Notice: Total shareholding currently equals {totalShareholding}%. Typically director ownership percentages total 100%.
             </span>
@@ -440,8 +440,8 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {form.directors.map((director, idx) => (
-            <div key={director.id} className="p-6 bg-[#111318] border border-white/10 space-y-4">
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <div key={director.id} className="p-6 bg-[#F5F6F8] border border-[#E5E7EB] space-y-4">
+              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B18]">
                   Director Profile #{idx + 1}
                 </span>
@@ -449,7 +449,7 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveDirector(director.id)}
-                    className="p-1 text-[#7A838E] hover:text-red-400"
+                    className="p-1 text-[#626B75] hover:text-red-600"
                     title="Remove Director"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -457,17 +457,17 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                 )}
               </div>
 
-              {/* Photo Upload Row */}
+              {/* Photo Upload Row — Passport Portrait 3:4 preview */}
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-                <div className="w-24 h-24 bg-[#171A20] border border-white/10 flex-shrink-0 overflow-hidden flex items-center justify-center">
+                <div className="w-24 aspect-[3/4] bg-white border border-[#E5E7EB] flex-shrink-0 overflow-hidden flex items-center justify-center p-1 shadow-card">
                   {director.photoUrl ? (
                     <img
                       src={director.photoUrl}
                       alt={director.name}
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-contain object-center"
                     />
                   ) : (
-                    <ImageIcon className="w-6 h-6 text-[#7A838E]" />
+                    <ImageIcon className="w-6 h-6 text-[#9CA3AF]" />
                   )}
                 </div>
 
@@ -503,21 +503,21 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                           }
                           handleDirectorChange(director.id, { photoUrl: '', photoStoragePath: '' });
                         }}
-                        className="px-2.5 py-1.5 text-xs text-red-400 border border-red-500/30 hover:bg-red-950/30"
+                        className="px-2.5 py-1.5 text-xs text-red-600 bg-red-50 border border-red-200 hover:bg-red-100"
                       >
                         Remove Photo
                       </button>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#7A838E]">
-                    If left blank, a clean initials monogram displays without placeholder portraits.
+                  <p className="text-[11px] text-[#626B75]">
+                    Passport portrait (3:4) — full head and shoulders displayed without cropping. If blank, initials monogram shows.
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="block text-[11px] font-bold uppercase text-[#B9C0C9]">
+                  <label className="block text-[11px] font-bold uppercase text-[#626B75]">
                     Full Name *
                   </label>
                   <input
@@ -525,12 +525,12 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                     required
                     value={director.name}
                     onChange={(e) => handleDirectorChange(director.id, { name: e.target.value })}
-                    className="w-full bg-[#171A20] border border-white/10 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                    className="w-full bg-white border border-[#E5E7EB] px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold uppercase text-[#B9C0C9]">
+                  <label className="block text-[11px] font-bold uppercase text-[#626B75]">
                     Share (%) *
                   </label>
                   <input
@@ -545,13 +545,13 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                         ownershipPercent: parseFloat(e.target.value) || 0,
                       })
                     }
-                    className="w-full bg-[#171A20] border border-white/10 px-3 py-2 text-xs font-mono text-[#FF6B18] focus:outline-none focus:border-[#FF6B18]"
+                    className="w-full bg-white border border-[#E5E7EB] px-3 py-2 text-xs font-mono text-[#FF6B18] focus:outline-none focus:border-[#FF6B18]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[11px] font-bold uppercase text-[#B9C0C9]">
+                <label className="block text-[11px] font-bold uppercase text-[#626B75]">
                   Designation *
                 </label>
                 <input
@@ -559,12 +559,12 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                   required
                   value={director.designation}
                   onChange={(e) => handleDirectorChange(director.id, { designation: e.target.value })}
-                  className="w-full bg-[#171A20] border border-white/10 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                  className="w-full bg-white border border-[#E5E7EB] px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[11px] font-bold uppercase text-[#B9C0C9]">
+                <label className="block text-[11px] font-bold uppercase text-[#626B75]">
                   Professional Biography
                 </label>
                 <textarea
@@ -572,13 +572,13 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                   value={director.bio}
                   onChange={(e) => handleDirectorChange(director.id, { bio: e.target.value })}
                   placeholder="Enter verified leadership role biography..."
-                  className="w-full bg-[#171A20] border border-white/10 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                  className="w-full bg-white border border-[#E5E7EB] px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold uppercase text-[#B9C0C9]">
+                  <label className="block text-[11px] font-bold uppercase text-[#626B75]">
                     Email (Optional)
                   </label>
                   <input
@@ -586,12 +586,12 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                     value={director.email || ''}
                     onChange={(e) => handleDirectorChange(director.id, { email: e.target.value })}
                     placeholder="director@domain.com"
-                    className="w-full bg-[#171A20] border border-white/10 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                    className="w-full bg-white border border-[#E5E7EB] px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold uppercase text-[#B9C0C9]">
+                  <label className="block text-[11px] font-bold uppercase text-[#626B75]">
                     Contact Number (Optional)
                   </label>
                   <input
@@ -599,7 +599,7 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                     value={director.phone || ''}
                     onChange={(e) => handleDirectorChange(director.id, { phone: e.target.value })}
                     placeholder="+91 ..."
-                    className="w-full bg-[#171A20] border border-white/10 px-3 py-2 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                    className="w-full bg-white border border-[#E5E7EB] px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18]"
                   />
                 </div>
               </div>
@@ -609,15 +609,15 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
       </div>
 
       {/* SECTION 3: COMPANY DETAILS TABLE EDITOR */}
-      <div className="p-6 sm:p-8 bg-[#171A20] border border-white/10 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+      <div className="p-6 sm:p-8 bg-white border border-[#E5E7EB] shadow-card space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
           <div className="flex items-center gap-2 text-[#FF6B18]">
             <FileText className="w-4 h-4" />
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#F5F5F2]">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#171717]">
               3. Verified Company Details Table
             </h3>
           </div>
-          <span className="text-[11px] text-[#7A838E]">
+          <span className="text-[11px] text-[#626B75]">
             Leave unverified fields (such as CIN or Incorporation Date) blank; blank fields stay hidden on the public page.
           </span>
         </div>
@@ -625,7 +625,7 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {COMPANY_DETAIL_FIELDS.map((field) => (
             <div key={field.key} className="space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B9C0C9]">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#626B75]">
                 {field.label}
               </label>
               <input
@@ -641,7 +641,7 @@ export const CompanyProfileEditor: React.FC<CompanyProfileEditorProps> = ({
                   })
                 }
                 placeholder={field.placeholder}
-                className="w-full bg-[#111318] border border-white/10 px-3.5 py-2.5 text-xs text-[#F5F5F2] focus:outline-none focus:border-[#FF6B18]"
+                className="w-full bg-[#F5F6F8] border border-[#E5E7EB] px-3.5 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#FF6B18] focus:bg-white"
               />
             </div>
           ))}

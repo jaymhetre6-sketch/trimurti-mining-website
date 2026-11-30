@@ -9,15 +9,15 @@ export default {
       colors: {
         brand: {
           dark: '#111318',
-          surface: '#171A20',
-          elevated: '#1E232B',
+          surface: '#FFFFFF',
+          elevated: '#F5F6F8',
           orange: '#FF6B18',
           orangeHover: '#E55807',
-          steel: '#B9C0C9',
+          steel: '#626B75',
           ivory: '#F5F5F2',
-          muted: '#7A838E',
-          border: 'rgba(255, 255, 255, 0.08)',
-          borderHover: 'rgba(255, 107, 24, 0.35)',
+          muted: '#626B75',
+          border: '#E5E7EB',
+          borderHover: 'rgba(255, 107, 24, 0.5)',
         },
       },
       fontFamily: {
@@ -28,11 +28,12 @@ export default {
         widest: '.2em',
       },
       boxShadow: {
-        'glow-orange': '0 0 35px -5px rgba(255, 107, 24, 0.35)',
-        'elevated': '0 20px 40px -15px rgba(0, 0, 0, 0.7)',
+        'glow-orange': '0 0 35px -5px rgba(255, 107, 24, 0.25)',
+        'elevated': '0 20px 40px -15px rgba(0, 0, 0, 0.12)',
+        'card': '0 2px 12px rgba(0,0,0,0.06)',
       },
       backgroundImage: {
-        'grid-pattern': "radial-gradient(rgba(255, 107, 24, 0.08) 1px, transparent 1px)",
+        'grid-pattern': "radial-gradient(rgba(255, 107, 24, 0.06) 1px, transparent 1px)",
       },
     },
   },
